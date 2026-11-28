@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import xyz.intiluha.thecrag.BuildConfig
 import xyz.intiluha.thecrag.R
 import xyz.intiluha.thecrag.data.logbook.Ascent
 import xyz.intiluha.thecrag.data.logbook.Climber
@@ -66,7 +67,7 @@ private val DATE = Regex("""\d{4}-\d{2}-\d{2}""")
 /**
  * Bottom sheet to log an ascent of [route]; with [existing] it edits that ascent, with [pending] it
  * edits a tick still waiting in the outbox (replaced in place, nothing sent). Either way the form
- * opens filled in and the button reads Save. "Dry run" (new ticks only) asks
+ * opens filled in and the button reads Save. "Dry run" (new ticks only, debug builds only) asks
  * the server to validate without writing.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -225,7 +226,8 @@ fun TickSheet(
             OutlinedTextField(comment, { comment = it }, label = { Text("Comment") }, minLines = 2, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             message?.let { Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium) }
             Row(Modifier.padding(vertical = 16.dp)) {
-                if (existing == null && pending?.ascentId == null) {
+                // A developer's check of what theCrag would say; release builds only log.
+                if (BuildConfig.DEBUG && existing == null && pending?.ascentId == null) {
                     TextButton(onClick = { submit(dryRun = true) }, enabled = !busy && valid) { Text(stringResource(R.string.dry_run)) }
                     Spacer(Modifier.width(8.dp))
                 }
