@@ -19,11 +19,11 @@ data class RecentItem(
     val at: Long,
 )
 
-/** The last few areas and routes the user opened, newest first, kept in preferences. */
+/** The last [limit] areas and routes the user opened, newest first, kept in preferences. */
 class RecentStore(
     private val store: KeyValueStore,
     private val json: Json,
-    private val limit: Int = 40,
+    private val limit: Int = 6,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val _items = MutableStateFlow(load())
@@ -44,7 +44,8 @@ class RecentStore(
     }
 
     private fun load(): List<RecentItem> =
-        store.get(KEY)?.let { runCatching { json.decodeFromString(SERIALIZER, it) }.getOrNull() } ?: emptyList()
+        // A list stored under an earlier, longer limit is cut on load.
+        store.get(KEY)?.let { runCatching { json.decodeFromString(SERIALIZER, it) }.getOrNull() } ?.take(limit) ?: emptyList()
 
     companion object {
         const val KEY = "thecrag.recent"

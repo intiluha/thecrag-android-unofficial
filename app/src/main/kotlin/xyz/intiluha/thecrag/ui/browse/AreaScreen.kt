@@ -14,14 +14,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -36,6 +42,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,6 +62,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -77,7 +85,6 @@ import xyz.intiluha.thecrag.ui.common.Attribution
 import xyz.intiluha.thecrag.ui.common.Breadcrumbs
 import xyz.intiluha.thecrag.ui.common.GradeChip
 import xyz.intiluha.thecrag.ui.common.OverflowMenu
-import xyz.intiluha.thecrag.ui.common.RecentRow
 import xyz.intiluha.thecrag.ui.common.SectionHeader
 import xyz.intiluha.thecrag.ui.common.Stars
 import xyz.intiluha.thecrag.ui.common.StateBox
@@ -232,9 +239,24 @@ private fun AreaBody(
             }
         }
         if (recents.isNotEmpty()) {
-            item { SectionHeader(stringResource(R.string.recent)) }
-            items(recents, key = { "rc${it.id}" }) { r ->
-                Dimmed(available, r.id) { RecentRow(r) { if (r.kind == NodeKind.ROUTE) onOpenRoute(r.id) else onOpenArea(r.id) } }
+            // One tinted card, so the places you came from do not read as more children of the World.
+            item(key = "recents") {
+                Surface(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ) {
+                    Column(Modifier.padding(vertical = 8.dp)) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.History, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.recent), style = MaterialTheme.typography.labelLarge)
+                        }
+                        recents.forEach { r ->
+                            Dimmed(available, r.id) { RecentCardRow(r) { if (r.kind == NodeKind.ROUTE) onOpenRoute(r.id) else onOpenArea(r.id) } }
+                        }
+                    }
+                }
             }
         }
         when (val t = topos) {
@@ -279,6 +301,20 @@ private fun AreaBody(
             }
         }
         item { Attribution() }
+    }
+}
+
+/** A recent place inside the card: an icon for area or route, the name, and its one line of context to the right. */
+@Composable
+private fun RecentCardRow(item: RecentItem, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(if (item.kind == NodeKind.ROUTE) Icons.Default.Timeline else Icons.Default.Landscape, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(item.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        item.detail?.takeIf { it.isNotBlank() }?.let {
+            Spacer(Modifier.width(8.dp))
+            Text(it, Modifier.widthIn(max = 160.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

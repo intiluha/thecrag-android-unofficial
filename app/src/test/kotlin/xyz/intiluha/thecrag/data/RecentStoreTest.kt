@@ -31,6 +31,14 @@ class RecentStoreTest {
     }
 
     @Test
+    fun keepsSixByDefaultAndCutsALongerStoredList() {
+        val store = InMemoryStore()
+        val long = RecentStore(store, ApiFactory.json, limit = 40)
+        (1L..10L).forEach { long.record(it, "n$it", NodeKind.AREA, null) }
+        assertEquals(listOf(10L, 9L, 8L, 7L, 6L, 5L), RecentStore(store, ApiFactory.json).items.value.map { it.id })
+    }
+
+    @Test
     fun corruptPreferenceIsIgnored() {
         val store = InMemoryStore().apply { put(RecentStore.KEY, "not json") }
         assertTrue(RecentStore(store, ApiFactory.json).items.value.isEmpty())
