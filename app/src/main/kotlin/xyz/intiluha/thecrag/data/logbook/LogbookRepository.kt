@@ -148,7 +148,7 @@ class LogbookRepository(
                     tick = req.tick, tickName = TickTypes.name(req.tick), gearStyle = req.gearStyle, date = req.date,
                     comment = req.comment.trim().ifBlank { null }, attempts = req.attempts, partners = req.partners.trim().ifBlank { null },
                     proposedGrade = proposed, grade = proposed ?: req.grade,
-                    pitches = pitchTicks(req, old), routePitches = req.routePitches ?: old.routePitches,
+                    pitches = pitchTicks(req, old), routePitches = req.routePitches ?: old.routePitches, quality = req.quality,
                 )
             }
             save(logbookFile, Ascent.serializer(), _ascents.value)
@@ -158,12 +158,15 @@ class LogbookRepository(
         val id = res.obj("ok")?.long("ascentID") ?: res.obj("data")?.long("id") ?: res.obj("data")?.long("ascentID") ?: clock()
         // An echoed `data` may spell the pitches in a way the parser does not read; what was sent is what the ascent has.
         val ascent = res.obj("data")?.let(AscentParser::parse)?.let {
-            it.copy(id = id, pitches = it.pitches.ifEmpty { pitchTicks(req, null) }, routePitches = req.routePitches ?: it.routePitches)
+            it.copy(
+                id = id, pitches = it.pitches.ifEmpty { pitchTicks(req, null) }, routePitches = req.routePitches ?: it.routePitches,
+                quality = it.quality ?: req.quality,
+            )
         } ?: Ascent(
             id = id, routeId = req.routeId, routeName = req.routeName, grade = req.grade, gradeBand = req.gradeBand,
             tick = req.tick, tickName = TickTypes.name(req.tick), gearStyle = req.gearStyle, date = req.date,
             comment = req.comment.ifBlank { null }, cragName = req.cragName, attempts = req.attempts, partners = req.partners.ifBlank { null },
-            pitches = pitchTicks(req, null), routePitches = req.routePitches,
+            pitches = pitchTicks(req, null), routePitches = req.routePitches, quality = req.quality,
         )
         _ascents.value = listOf(ascent) + _ascents.value.filterNot { it.id == ascent.id }
         save(logbookFile, Ascent.serializer(), _ascents.value)
@@ -183,6 +186,7 @@ class LogbookRepository(
                 if (req.partners.isNotBlank()) put("with", req.partners.trim())
                 req.attempts?.let { put("numberAttempts", it) }
                 if (req.pitches.isNotEmpty()) putPitches(req, null)
+                req.quality?.let { put("quality", it) }
                 putGrade(grade, clear = false)
             })
         }
@@ -227,6 +231,9 @@ class LogbookRepository(
                 // details (grades, leaders, comments) it has on theCrag, which the app does not hold.
                 val old = _ascents.value.firstOrNull { it.id == id }
                 if ((old?.pitchNumbers?.sorted() ?: emptyList()) != pitchNumbers(req)) putPitches(req, old)
+                // Likewise only when changed: how the listing spells the rating is unverified, so an ascent whose
+                // rating the app failed to read must not lose it to an edit of something else. `null` clears (inferred).
+                if (old?.quality != req.quality) put("quality", req.quality)
                 putGrade(grade, clear = true)
             })
         }

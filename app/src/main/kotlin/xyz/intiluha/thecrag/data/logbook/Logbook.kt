@@ -41,6 +41,8 @@ data class Ascent(
     val pitches: List<PitchTick> = emptyList(),
     /** How many pitches the route has, when known: from the tick sheet for ascents logged here, from the listing if it says. */
     val routePitches: Int? = null,
+    /** The climber's rating of the route, one of [Quality.LABELS] (`crap` … `megaclassic`); null when not rated. */
+    val quality: String? = null,
 ) {
     val pitchNumbers: List<Int> get() = pitches.map { it.number }
 }
@@ -78,7 +80,44 @@ data class TickRequest(
     val pitches: List<Int> = emptyList(),
     /** The route's pitch count, so the logged ascent can be told apart from a full one without the route at hand. */
     val routePitches: Int? = null,
+    /** The climber's rating of the route for `quality`, one of [Quality.LABELS]; null for none. */
+    val quality: String? = null,
 )
+
+/**
+ * The rating a climber gives a route with an ascent. theCrag asks for one of seven levels and turns
+ * them into the stars it shows: none up to "average", one for "good", two for "very good", three for
+ * the classics (help article "Stars and route quality"). The labels are the `quality` values of
+ * ascent create and update; the names are the website's.
+ */
+object Quality {
+    /** `quality` values, worst first. */
+    val LABELS = listOf("crap", "poor", "average", "good", "excellent", "classic", "megaclassic")
+
+    private val NAMES = mapOf(
+        "crap" to "Crap", "poor" to "Don't bother", "average" to "Average", "good" to "Good",
+        "excellent" to "Very good", "classic" to "Classic", "megaclassic" to "Mega classic",
+    )
+
+    fun name(label: String): String = NAMES[label] ?: label.replaceFirstChar { it.uppercase() }
+
+    /** Stars theCrag counts the rating as: 0 to 3. */
+    fun stars(label: String): Int = when (label) {
+        "good" -> 1
+        "excellent" -> 2
+        "classic", "megaclassic" -> 3
+        else -> 0
+    }
+
+    /** `Classic ★★★`, `Average`: the name with its stars, as chips and rows show a rating. */
+    fun display(label: String): String = stars(label).let { n -> if (n == 0) name(label) else name(label) + " " + "★".repeat(n) }
+
+    /** The label for [text] as theCrag may spell it: a label, or a website name (`Very Good`, `Don't Bother`); null when it is neither. */
+    fun parse(text: String?): String? {
+        val key = text?.lowercase()?.filter(Char::isLetter) ?: return null
+        return key.takeIf { it in LABELS } ?: NAMES.entries.firstOrNull { (_, name) -> name.lowercase().filter(Char::isLetter) == key }?.key
+    }
+}
 
 /**
  * What an ascent's pitch list means against the route's pitch count. An ascent without pitch
@@ -173,6 +212,8 @@ object AscentParser {
             partners = o.string("with")?.ifBlank { null },
             pitches = pitches(o),
             routePitches = route?.int("pitches") ?: route?.int("numberPitches"),
+            // Not seen in a reply yet: read as the label create takes, or as a `{label, name}` object like `tick`.
+            quality = Quality.parse(o.obj("quality")?.let { it.string("label") ?: it.string("name") } ?: (o["quality"] as? JsonPrimitive)?.content),
             // A top-level grade is the climber's own only when it comes with its system; a plain ascent has no `gradeSystem`.
             proposedGrade = if (o.containsKey("gradeSystem")) listOfNotNull(o.string("grade"), o.string("altGrade")).joinToString(" ").ifBlank { null } else null,
         )

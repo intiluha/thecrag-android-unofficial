@@ -17,6 +17,7 @@ import xyz.intiluha.thecrag.data.auth.AuthApi
 import xyz.intiluha.thecrag.data.auth.AuthRepository
 import xyz.intiluha.thecrag.data.logbook.AscentParser
 import xyz.intiluha.thecrag.data.logbook.LogbookRepository
+import xyz.intiluha.thecrag.data.logbook.Quality
 import xyz.intiluha.thecrag.data.logbook.TickRequest
 import xyz.intiluha.thecrag.data.logbook.TickTypes
 import xyz.intiluha.thecrag.data.remote.ApiFactory
@@ -337,6 +338,58 @@ class LogbookRepositoryTest {
         assertTrue(retry.outbox.value.isEmpty())
         assertEquals("onsight", retry.ascentsOf(555).single().tick)
         later.shutdown()
+    }
+
+    @Test
+    fun qualityGoesOutOnCreateAndOnlyWhenChangedOnUpdate() = runBlocking {
+        val server = MockWebServer().apply {
+            enqueue(ok("""{"ok":{"ascentID":"791"}}"""))
+            repeat(3) { enqueue(ok("""{"data":{"ascent":791}}""")) }
+            start()
+        }
+        fun sent() = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["data"]!!.jsonObject
+        val repo = repo(server, Files.createTempDirectory("logbook").toFile())
+
+        repo.tick(req.copy(quality = "classic"))
+        assertEquals("classic", sent()["quality"]!!.jsonPrimitive.content)
+        assertEquals("classic", repo.ascentsOf(555).single().quality)
+
+        // An edit of something else leaves the rating out, a new rating is sent, none clears it with null.
+        repo.update(791, req.copy(quality = "classic", comment = "again"))
+        assertTrue("quality" !in sent())
+        repo.update(791, req.copy(quality = "good"))
+        assertEquals("good", sent()["quality"]!!.jsonPrimitive.content)
+        assertEquals("good", repo.ascentsOf(555).single().quality)
+        repo.update(791, req)
+        assertEquals(JsonNull, sent()["quality"])
+        assertEquals(null, repo.ascentsOf(555).single().quality)
+        server.shutdown()
+    }
+
+    @Test
+    fun plainTickSendsNoQuality() = runBlocking {
+        val server = MockWebServer().apply { enqueue(ok("""{"ok":{"ascentID":"792"}}""")); start() }
+        repo(server, Files.createTempDirectory("logbook").toFile()).tick(req)
+        assertTrue("quality" !in json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["data"]!!.jsonObject)
+        server.shutdown()
+    }
+
+    @Test
+    fun qualityIsReadAsALabelANameOrAnObject() {
+        fun quality(field: String) =
+            AscentParser.parse(json.parseToJsonElement("""{"id":1,"tick":{"label":"dog"},"route":{"id":5,"name":"R"}$field}""").jsonObject)!!.quality
+        assertEquals("megaclassic", quality(""","quality":"megaclassic""""))
+        assertEquals("excellent", quality(""","quality":"Very Good""""))
+        assertEquals("poor", quality(""","quality":{"label":"poor","name":"Don't Bother"}"""))
+        assertEquals(null, quality(""","quality":"whatever""""))
+        assertEquals(null, quality(""))
+    }
+
+    @Test
+    fun qualityMapsToTheCragsStars() {
+        assertEquals(listOf(0, 0, 0, 1, 2, 3, 3), Quality.LABELS.map(Quality::stars))
+        assertEquals("Very good ★★", Quality.display("excellent"))
+        assertEquals("Don't bother", Quality.display("poor"))
     }
 
     @Test

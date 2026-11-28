@@ -209,6 +209,18 @@ Not available anonymously: `/api/index/summary|detail` (bulk sync), `/api/facet/
   remembers the count from the tick sheet). The values `leadby` takes are unknown, so the app
   shows it when present and never sends it. The "trad" in the logbook article suggests single-pitch
   trad ascents may come with a one-entry `pitch`; the app treats that as the whole route.
+- **Quality of an ascent, the climber's stars (2026-11-28; documentation only, not tried live: no
+  account was available).** *Documented:* create and update take an optional `quality`, "one of
+  (crap | poor | average | good | excellent | classic | megaclassic)" (WADL and the API article,
+  whose example posts `"quality": "classic"`). The help article "Stars and route quality" gives the
+  website's names and the stars each counts as: Mega Classic and Classic three, Very Good
+  (`excellent`) two, Good one, Average, Don't Bother (`poor`) and Crap none; a route's `stars` come
+  from the average of these. `/api/config/ascent/quality` would list them but answers 400
+  `insufficient-api-permissions` to an anonymous session. *Inferred:* that the listing and
+  `/api/ascent/id/N` return the rating under `quality` as that label (the parser also takes the
+  website's name or a `{label, name}` object, as `tick` comes); that `quality: null` on update
+  clears it. Because the read side is unverified, an edit sends `quality` only when the rating
+  was changed in the form, so a rating the app failed to read is never wiped.
 - OAuth 1.0a: `/oauth/request_token` → `/oauth/authorize?oauth_token=` → `/oauth/access_token`; consumer key needs the partner agreement. A FOSS app cannot keep a consumer secret private anyway.
 
 ## 6. Terms and licensing summary

@@ -48,6 +48,7 @@ import xyz.intiluha.thecrag.R
 import xyz.intiluha.thecrag.data.logbook.Ascent
 import xyz.intiluha.thecrag.data.logbook.LogbookRepository
 import xyz.intiluha.thecrag.data.logbook.Pitches
+import xyz.intiluha.thecrag.data.logbook.Quality
 import xyz.intiluha.thecrag.data.logbook.TickRequest
 import xyz.intiluha.thecrag.data.logbook.TickTypes
 
@@ -164,7 +165,7 @@ fun RouteAscentRow(a: Ascent, modifier: Modifier = Modifier, routePitches: Int? 
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                listOfNotNull(TickTypes.name(a.tick), a.date, a.gearStyle, Pitches.label(a.pitchNumbers, routePitches ?: a.routePitches)).joinToString(" · "),
+                listOfNotNull(TickTypes.name(a.tick), a.date, a.gearStyle, Pitches.label(a.pitchNumbers, routePitches ?: a.routePitches), a.quality?.let(Quality::display)).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Pitches.details(a.pitches)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline) }
@@ -185,7 +186,7 @@ fun RoutePendingRow(t: TickRequest, modifier: Modifier = Modifier, onLongClick: 
         Column(Modifier.weight(1f)) {
             Text(
                 listOfNotNull(
-                    TickTypes.name(t.tick), t.date, t.gearStyle, Pitches.label(t.pitches, t.routePitches),
+                    TickTypes.name(t.tick), t.date, t.gearStyle, Pitches.label(t.pitches, t.routePitches), t.quality?.let(Quality::display),
                     stringResource(if (t.ascentId != null) R.string.pending_edit else R.string.pending),
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,

@@ -5,10 +5,12 @@ package xyz.intiluha.thecrag.data.logbook
  * CRLF line ends, UTF-8 with no BOM). One row per ascent, newest first, the
  * same fields the app stores; nothing is fetched for this. `pitches` lists the
  * pitch numbers the ascent records, space separated (`1`, `1 2 3`), and is
- * empty for an ascent without pitch details, i.e. of the whole route.
+ * empty for an ascent without pitch details, i.e. of the whole route. `quality`
+ * is the climber's rating as theCrag labels it (`crap` … `megaclassic`), empty
+ * when the ascent has none.
  */
 object LogbookCsv {
-    val HEADER = listOf("date", "route", "grade", "tick", "tick_name", "gear_style", "crag", "comment", "climbed_with", "route_id", "ascent_id", "pitches")
+    val HEADER = listOf("date", "route", "grade", "tick", "tick_name", "gear_style", "crag", "comment", "climbed_with", "route_id", "ascent_id", "pitches", "quality")
 
     fun write(ascents: List<Ascent>, out: Appendable) {
         out.row(HEADER)
@@ -16,7 +18,7 @@ object LogbookCsv {
             out.row(
                 listOf(
                     a.date, a.routeName, a.grade, a.tick, a.tickName, a.gearStyle, a.cragName, a.comment, a.partners,
-                    a.routeId?.toString(), a.id.toString(), a.pitchNumbers.sorted().joinToString(" "),
+                    a.routeId?.toString(), a.id.toString(), a.pitchNumbers.sorted().joinToString(" "), a.quality,
                 ),
             )
         }

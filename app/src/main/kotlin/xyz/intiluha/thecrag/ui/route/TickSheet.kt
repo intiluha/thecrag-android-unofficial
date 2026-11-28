@@ -50,6 +50,7 @@ import xyz.intiluha.thecrag.R
 import xyz.intiluha.thecrag.data.logbook.Ascent
 import xyz.intiluha.thecrag.data.logbook.Climber
 import xyz.intiluha.thecrag.data.logbook.LogbookRepository
+import xyz.intiluha.thecrag.data.logbook.Quality
 import xyz.intiluha.thecrag.data.logbook.TickRequest
 import xyz.intiluha.thecrag.data.logbook.TickTypes
 import xyz.intiluha.thecrag.data.repo.NodeRepository
@@ -74,8 +75,8 @@ fun TickSheet(
     route: RouteDetail, logbook: LogbookRepository, existing: Ascent? = null, pending: TickRequest? = null,
     onDismiss: () -> Unit, onDone: (String) -> Unit,
 ) {
-    val initial = existing?.let { Prefill(it.gearStyle, it.tick, it.date, it.comment, it.attempts, it.proposedGrade, it.partners, it.pitchNumbers) }
-        ?: pending?.let { Prefill(it.gearStyle, it.tick, it.date, it.comment, it.attempts, it.proposedGrade, it.partners, it.pitches) }
+    val initial = existing?.let { Prefill(it.gearStyle, it.tick, it.date, it.comment, it.attempts, it.proposedGrade, it.partners, it.pitchNumbers, it.quality) }
+        ?: pending?.let { Prefill(it.gearStyle, it.tick, it.date, it.comment, it.attempts, it.proposedGrade, it.partners, it.pitches, it.quality) }
     val scope = rememberCoroutineScope()
     val styles = remember(route.id) {
         (listOfNotNull(initial?.gearStyle, route.styleStub).map(TickTypes::apiGearStyle) + TickTypes.gearStyles).distinct()
@@ -98,6 +99,8 @@ fun TickSheet(
     // routes, and for an ascent that already lists pitches whatever the route says about itself.
     val pitchCount = maxOf(route.pitches ?: 1, initial?.pitches?.maxOrNull() ?: 0)
     var pitches by remember { mutableStateOf(initial?.pitches.orEmpty().toSet()) }
+    // The climber's rating of the route; null sends none (and, on an edit, clears the stored one).
+    var quality by remember { mutableStateOf(initial?.quality) }
     var showPicker by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -110,7 +113,7 @@ fun TickSheet(
             grade = route.grade, gradeBand = route.gradeBand, cragName = route.ancestors.lastOrNull()?.name, createdAt = System.currentTimeMillis(),
             attempts = attempts.trim().toIntOrNull(), proposedGrade = proposedGrade.trim().ifBlank { null },
             gradeContext = route.gradeContext, gradeStyle = route.gradeStyle, partners = partners.trim().trimEnd(',').trim(),
-            pitches = pitches.sorted(), routePitches = route.pitches,
+            pitches = pitches.sorted(), routePitches = route.pitches, quality = quality,
         )
         scope.launch {
             busy = true
@@ -173,6 +176,13 @@ fun TickSheet(
                     }
                 }
             }
+            // Optional: tapping the chosen rating again takes it back.
+            Text(stringResource(R.string.quality), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Quality.LABELS.forEach { q ->
+                    FilterChip(selected = q == quality, onClick = { quality = if (q == quality) null else q }, label = { Text(Quality.display(q)) })
+                }
+            }
             OutlinedTextField(
                 date, { date = it }, label = { Text("Date (YYYY-MM-DD)") }, singleLine = true, isError = !valid,
                 trailingIcon = { IconButton(onClick = { showPicker = true }) { Icon(Icons.Default.CalendarMonth, stringResource(R.string.pick_date)) } },
@@ -231,7 +241,7 @@ fun TickSheet(
 /** What the sheet is filled in with when it edits something; from an [Ascent] or a pending [TickRequest]. */
 private data class Prefill(
     val gearStyle: String?, val tick: String?, val date: String?, val comment: String?, val attempts: Int?, val proposedGrade: String?, val partners: String?,
-    val pitches: List<Int>,
+    val pitches: List<Int>, val quality: String?,
 )
 
 /**
