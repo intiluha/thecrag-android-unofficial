@@ -115,7 +115,7 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.logbook)) },
                 actions = {
-                    if (account != null) IconButton(onClick = vm::refresh, enabled = !busy) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh_logbook)) }
+                    if (account != null) IconButton(onClick = vm::sync, enabled = !busy) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh_logbook)) }
                     if (ascents.isNotEmpty()) {
                         IconButton(onClick = { exportCsv.launch(LogbookCsv.fileName(LocalDate.now().toString())) }) {
                             Icon(Icons.Default.Download, stringResource(R.string.export_csv))
@@ -136,7 +136,8 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
                 }
                 return@Column
             }
-            PullToRefreshBox(isRefreshing = busy, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
+            // Pulling down sends what waits in the outbox, then refreshes the list.
+            PullToRefreshBox(isRefreshing = busy, onRefresh = vm::sync, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (outbox.isNotEmpty()) {
                         item { SectionHeader("Waiting to be sent") }

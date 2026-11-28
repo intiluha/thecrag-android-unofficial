@@ -73,6 +73,17 @@ class AccountViewModel(private val auth: AuthRepository, private val logbook: Lo
 
     fun refresh() = run { "Logbook refreshed: ${logbook.refresh()} ascents." }
 
+    /**
+     * What a pull on the Logbook does: sends the ticks waiting in the outbox, then downloads the logbook.
+     * In that order, so the fresh copy already holds what was just sent.
+     */
+    fun sync() = run {
+        val pending = logbook.outbox.value.size
+        val sent = if (pending > 0) logbook.retryOutbox() else 0
+        val refreshed = "Logbook refreshed: ${logbook.refresh()} ascents."
+        if (pending > 0) "Sent $sent of $pending pending tick(s). $refreshed" else refreshed
+    }
+
     fun retry() = run { "Sent ${logbook.retryOutbox()} pending tick(s)." }
 
     fun delete(id: Long) = run { logbook.delete(id); "Ascent deleted." }
