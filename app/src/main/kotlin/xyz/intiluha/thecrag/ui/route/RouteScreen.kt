@@ -2,6 +2,7 @@ package xyz.intiluha.thecrag.ui.route
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +54,7 @@ import xyz.intiluha.thecrag.TheCragApp
 import xyz.intiluha.thecrag.data.repo.NodeRepository
 import xyz.intiluha.thecrag.data.repo.RecentStore
 import xyz.intiluha.thecrag.data.repo.TopoRepository
+import xyz.intiluha.thecrag.domain.BetaSection
 import xyz.intiluha.thecrag.domain.NodeKind
 import xyz.intiluha.thecrag.domain.RouteDetail
 import xyz.intiluha.thecrag.domain.Topo
@@ -260,18 +265,35 @@ fun RouteScreen(
                             )
                         }
                     }
-                    r.beta.forEach { s ->
-                        item {
-                            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                                Text(s.name, style = MaterialTheme.typography.titleSmall)
-                                Text(s.text, style = MaterialTheme.typography.bodyMedium)
-                                s.publisher?.let { Text("Source: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline) }
-                            }
-                        }
-                    }
+                    r.beta.forEach { s -> item { BetaBlock(s) } }
                     item { Attribution() }
                 }
             }
+        }
+    }
+}
+
+/**
+ * One section of the guide text. The crag's ethic, repeated on every route below it, starts
+ * folded to its heading; a tap opens it. The choice lasts as long as the screen.
+ */
+@Composable
+private fun BetaBlock(s: BetaSection) {
+    val foldable = s.name.startsWith("Ethic", ignoreCase = true)
+    var open by rememberSaveable(s.name) { mutableStateOf(!foldable) }
+    Column(Modifier.fillMaxWidth().then(if (foldable) Modifier.clickable { open = !open } else Modifier).padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(s.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            if (foldable) {
+                Icon(
+                    if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    stringResource(if (open) R.string.collapse else R.string.expand), tint = MaterialTheme.colorScheme.outline,
+                )
+            }
+        }
+        if (open) {
+            Text(s.text, style = MaterialTheme.typography.bodyMedium)
+            s.publisher?.let { Text("Source: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline) }
         }
     }
 }
