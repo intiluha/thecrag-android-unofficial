@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,7 +94,7 @@ class SearchViewModel(private val repo: NodeRepository, recents: RecentStore, pr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(scopeId: Long, scopeName: String?, onOpenArea: (Long) -> Unit, onOpenRoute: (Long) -> Unit, onBack: () -> Unit) {
+fun SearchScreen(scopeId: Long, scopeName: String?, onOpenArea: (Long) -> Unit, onOpenRoute: (Long) -> Unit) {
     val context = LocalContext.current
     val graph = TheCragApp.graph(context)
     val vm: SearchViewModel = viewModel(key = "search/$scopeId") { SearchViewModel(graph.nodes, graph.recents, scopeId) }
@@ -127,7 +126,6 @@ fun SearchScreen(scopeId: Long, scopeName: String?, onOpenArea: (Long) -> Unit, 
                         modifier = Modifier.fillMaxWidth().padding(end = 8.dp).focusRequester(focus),
                     )
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
             )
         },
     ) { padding ->

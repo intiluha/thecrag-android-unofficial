@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -120,7 +119,7 @@ class RouteViewModel(
 @Composable
 fun RouteScreen(
     routeId: Long, onOpenArea: (Long) -> Unit, onOpenRoute: (Long) -> Unit,
-    onFavourites: () -> Unit, onLogbook: () -> Unit, onAccount: () -> Unit, onAbout: () -> Unit, onBack: () -> Unit,
+    onFavourites: () -> Unit, onLogbook: () -> Unit, onAccount: () -> Unit, onAbout: () -> Unit,
 ) {
     val context = LocalContext.current
     val graph = TheCragApp.graph(context)
@@ -145,7 +144,6 @@ fun RouteScreen(
         topBar = {
             TopAppBar(
                 title = { Text(route?.name ?: "", maxLines = 1) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
                 actions = {
                     if (route != null) IconButton(onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(route.webUrl)))

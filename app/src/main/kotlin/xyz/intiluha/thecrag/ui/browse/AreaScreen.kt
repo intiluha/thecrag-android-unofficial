@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -99,7 +98,6 @@ fun AreaScreen(
     onFavourites: () -> Unit,
     onLogbook: () -> Unit,
     onAccount: () -> Unit,
-    onBack: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     val graph = TheCragApp.graph(context)
@@ -138,9 +136,6 @@ fun AreaScreen(
         topBar = {
             TopAppBar(
                 title = { Text(title, maxLines = 1) },
-                navigationIcon = {
-                    if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
-                },
                 actions = {
                     if (area != null && area.id != WORLD_ID) {
                         IconButton(onClick = {

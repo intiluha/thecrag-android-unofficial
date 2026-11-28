@@ -74,7 +74,6 @@ private fun NavGraph() {
                 onFavourites = { nav.navigate("favourites") },
                 onLogbook = { nav.navigate("logbook") },
                 onAccount = { nav.navigate("account") },
-                onBack = if (nav.previousBackStackEntry != null) ({ nav.popBackStack() }) else null,
             )
         }
         composable("route/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
@@ -87,7 +86,6 @@ private fun NavGraph() {
                 onLogbook = { nav.navigate("logbook") },
                 onAccount = { nav.navigate("account") },
                 onAbout = { nav.navigate("about") },
-                onBack = { nav.popBackStack() },
             )
         }
         composable(
@@ -104,7 +102,6 @@ private fun NavGraph() {
                 lon = a?.getString("lon")?.toDoubleOrNull() ?: 0.0,
                 zoom = a?.getString("zoom")?.toDoubleOrNull() ?: 1.0,
                 onOpenArea = { nav.navigate("area/$it") },
-                onBack = { nav.popBackStack() },
             )
         }
         composable(
@@ -119,14 +116,13 @@ private fun NavGraph() {
                 scopeName = entry.arguments?.getString("name"),
                 onOpenArea = { nav.navigate("area/$it") },
                 onOpenRoute = { nav.navigate("route/$it") },
-                onBack = { nav.popBackStack() },
             )
         }
-        composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
-        composable("favourites") { FavouritesScreen(onOpenArea = { nav.navigate("area/$it") }, onBack = { nav.popBackStack() }) }
-        composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onLogbook = { nav.navigate("logbook") }) }
+        composable("about") { AboutScreen() }
+        composable("favourites") { FavouritesScreen(onOpenArea = { nav.navigate("area/$it") }) }
+        composable("account") { AccountScreen(onLogbook = { nav.navigate("logbook") }) }
         composable("logbook") {
-            LogbookScreen(onOpenRoute = { nav.navigate("route/$it") }, onAccount = { nav.navigate("account") }, onBack = { nav.popBackStack() })
+            LogbookScreen(onOpenRoute = { nav.navigate("route/$it") }, onAccount = { nav.navigate("account") })
         }
     }
 }

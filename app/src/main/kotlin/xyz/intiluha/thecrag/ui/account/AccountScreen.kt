@@ -9,12 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -90,7 +86,7 @@ class AccountViewModel(private val auth: AuthRepository, private val logbook: Lo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountScreen(onBack: () -> Unit, onLogbook: () -> Unit) {
+fun AccountScreen(onLogbook: () -> Unit) {
     val context = LocalContext.current
     val graph = TheCragApp.graph(context)
     val vm: AccountViewModel = viewModel { AccountViewModel(graph.auth, graph.logbook) }
@@ -110,7 +106,6 @@ fun AccountScreen(onBack: () -> Unit, onLogbook: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.account)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
             )
         },
     ) { padding ->

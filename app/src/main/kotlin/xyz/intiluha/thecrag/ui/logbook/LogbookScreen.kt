@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.AccountCircle
@@ -60,7 +59,7 @@ import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit, onBack: () -> Unit) {
+fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
     val context = LocalContext.current
     val graph = TheCragApp.graph(context)
     val vm: AccountViewModel = viewModel { AccountViewModel(graph.auth, graph.logbook) }
@@ -115,7 +114,6 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit, onBack: ()
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.logbook)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
                 actions = {
                     if (account != null) IconButton(onClick = vm::refresh, enabled = !busy) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh_logbook)) }
                     if (ascents.isNotEmpty()) {
