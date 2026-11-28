@@ -2,6 +2,7 @@ package xyz.intiluha.thecrag.ui.route
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import xyz.intiluha.thecrag.R
@@ -77,45 +81,89 @@ import xyz.intiluha.thecrag.ui.common.describe
 import xyz.intiluha.thecrag.ui.common.needsLogin
 import xyz.intiluha.thecrag.ui.topo.TopoView
 
+/**
+ * One route page. Tapping another route on a topo shown here does not open a new screen: [show]
+ * swaps the route in place, so the topo stays composed where it is (image, scroll position, zoom)
+ * and only the highlighted line changes. The routes left that way form a [trail] that Back walks
+ * down again before it leaves the screen.
+ */
 class RouteViewModel(
     private val repo: NodeRepository,
     private val topoRepo: TopoRepository,
     private val recents: RecentStore,
-    private val id: Long,
+    first: Long,
 ) : ViewModel() {
+    /** The route on screen. It changes at once on [show]; [state] follows when the route's details are there. */
+    val routeId = MutableStateFlow(first)
     val state = MutableStateFlow<UiState<RouteDetail>>(UiState.Loading)
     val topos = MutableStateFlow<UiState<List<Topo>>>(UiState.Loading)
     /** True while a reload of a route already on screen is in flight (pull to refresh); the content stays visible. */
     val refreshing = MutableStateFlow(false)
+    /** True when [back] has a route to return to. */
+    val hasTrail = MutableStateFlow(false)
+    private val trail = ArrayDeque<Long>()
+    private var job: Job? = null
 
     init { load(false) }
 
     fun reload() = load(true)
 
+    /** Switches the page to [id], a route drawn on one of the topos shown. */
+    fun show(id: Long) {
+        if (id == routeId.value) return
+        trail.addLast(routeId.value)
+        switchTo(id)
+    }
+
+    /** Returns to the route [show] left, if any; false when there is none and Back should leave the screen. */
+    fun back(): Boolean {
+        val previous = trail.removeLastOrNull() ?: return false
+        switchTo(previous)
+        return true
+    }
+
+    private fun switchTo(id: Long) {
+        hasTrail.value = trail.isNotEmpty()
+        routeId.value = id
+        // The topos already shown that draw this route stay up while its own list is fetched.
+        val kept = (topos.value as? UiState.Ready)?.value.orEmpty().filter { t -> t.routes.any { it.id == id } }
+        topos.value = if (kept.isEmpty()) UiState.Loading else UiState.Ready(kept)
+        state.value = UiState.Loading
+        load(false)
+    }
+
     private fun load(force: Boolean) {
         if (state.value is UiState.Ready) refreshing.value = true else state.value = UiState.Loading
-        viewModelScope.launch {
+        job?.cancel()
+        job = viewModelScope.launch {
             try {
-                loadInto(force)
+                loadInto(routeId.value, force)
             } finally {
                 refreshing.value = false
             }
         }
     }
 
-    private suspend fun loadInto(force: Boolean) {
+    private suspend fun loadInto(id: Long, force: Boolean) {
+        // A route seen before comes from the repository's memory without suspending, so the page is complete in the same frame.
         val route = try {
             repo.route(id, force)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             state.value = UiState.Error(e.describe(), e.needsLogin()); return
         }
         state.value = UiState.Ready(route)
         recents.record(route.id, route.name, NodeKind.ROUTE, listOfNotNull(route.grade, route.ancestors.lastOrNull()?.name).joinToString(" · "))
-        topos.value = UiState.Loading
-        topos.value = try {
-            UiState.Ready(topoRepo.toposFor(id, force))
+        val shown = (topos.value as? UiState.Ready)?.value.orEmpty()
+        if (shown.isEmpty()) topos.value = UiState.Loading
+        try {
+            topos.value = UiState.Ready(topoRepo.toposFor(id, force))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            UiState.Error(e.describe(), e.needsLogin())
+            // Topos already on screen are worth more than the error.
+            if (shown.isEmpty()) topos.value = UiState.Error(e.describe(), e.needsLogin())
         }
     }
 }
@@ -123,7 +171,7 @@ class RouteViewModel(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RouteScreen(
-    routeId: Long, onOpenArea: (Long) -> Unit, onOpenRoute: (Long) -> Unit,
+    routeId: Long, onOpenArea: (Long) -> Unit,
     onFavourites: () -> Unit, onLogbook: () -> Unit, onAccount: () -> Unit, onAbout: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -133,6 +181,11 @@ fun RouteScreen(
     val refreshing by vm.refreshing.collectAsState()
     val topos by vm.topos.collectAsState()
     val route = (state as? UiState.Ready)?.value
+    // The route shown: the one the screen was opened for until a tap on a topo line swaps it (see RouteViewModel).
+    val currentId by vm.routeId.collectAsState()
+    val hasTrail by vm.hasTrail.collectAsState()
+    BackHandler(enabled = hasTrail) { vm.back() }
+    val shownTopos = (topos as? UiState.Ready)?.value.orEmpty()
     val account by graph.auth.state.collectAsState()
     LaunchedEffect(account) { if (account != null && state is UiState.Error) vm.reload() }
     val myAscents by graph.logbook.ascents.collectAsState()
@@ -148,7 +201,8 @@ fun RouteScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(route?.name ?: "", maxLines = 1) },
+                // Until the details arrive the name comes from the topo the route was tapped on.
+                title = { Text(route?.name ?: shownTopos.firstNotNullOfOrNull { t -> t.routes.firstOrNull { it.id == currentId }?.name } ?: "", maxLines = 1) },
                 actions = {
                     if (route != null) IconButton(onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(route.webUrl)))
@@ -217,10 +271,29 @@ fun RouteScreen(
             }
         }
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = vm::reload, modifier = Modifier.padding(padding)) {
-            StateBox(state, onRetry = vm::reload, onLogin = onAccount) { r ->
-                LazyColumn(Modifier.fillMaxSize()) {
-                    item { Breadcrumbs(r.ancestors, onOpenArea) }
-                    item {
+            // Nothing to show yet: the whole-screen spinner or error. With topos up (a route swapped in place),
+            // they stay and only the head of the page waits for the route's details.
+            if (route == null && shownTopos.isEmpty()) StateBox(state, onRetry = vm::reload, onLogin = onAccount) { }
+            else LazyColumn(Modifier.fillMaxSize()) {
+                val r = route
+                if (r == null) {
+                    item(key = "crumbs") { Spacer(Modifier.height(48.dp)) }
+                    item(key = "facts") {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            when (val st = state) {
+                                is UiState.Error -> {
+                                    Text(st.message, style = MaterialTheme.typography.bodyMedium)
+                                    TextButton(onClick = if (st.needsLogin) onAccount else vm::reload) {
+                                        Text(stringResource(if (st.needsLogin) R.string.login else R.string.retry))
+                                    }
+                                }
+                                else -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 24.dp))
+                            }
+                        }
+                    }
+                } else {
+                    item(key = "crumbs") { Breadcrumbs(r.ancestors, onOpenArea) }
+                    item(key = "facts") {
                         Column(Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 GradeChip(r.grade, r.gradeBand)
@@ -250,24 +323,24 @@ fun RouteScreen(
                         items(minePending, key = { "p${it.createdAt}" }) { p -> RoutePendingRow(p, onLongClick = { selectedPending = p }) }
                         item { Spacer(Modifier.height(8.dp)) }
                     }
-                    when (val t = topos) {
-                        UiState.Loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
-                        is UiState.Error -> item {
-                            Text(stringResource(R.string.topos_failed, t.message), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
-                        }
-                        is UiState.Ready -> items(t.value, key = { "t${it.id}" }) { topo ->
-                            TopoView(
-                                topo,
-                                selectedRouteId = r.id,
-                                onRouteTap = { if (it != r.id) onOpenRoute(it) },
-                                onAreaTap = onOpenArea,
-                                Modifier.padding(vertical = 4.dp),
-                            )
-                        }
-                    }
-                    r.beta.forEach { s -> item { BetaBlock(s) } }
-                    item { Attribution() }
                 }
+                when (val t = topos) {
+                    UiState.Loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
+                    is UiState.Error -> item {
+                        Text(stringResource(R.string.topos_failed, t.message), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    is UiState.Ready -> items(t.value, key = { "t${it.id}" }) { topo ->
+                        TopoView(
+                            topo,
+                            selectedRouteId = currentId,
+                            onRouteTap = vm::show,
+                            onAreaTap = onOpenArea,
+                            Modifier.padding(vertical = 4.dp),
+                        )
+                    }
+                }
+                route?.beta?.forEach { s -> item { BetaBlock(s) } }
+                item { Attribution() }
             }
         }
     }

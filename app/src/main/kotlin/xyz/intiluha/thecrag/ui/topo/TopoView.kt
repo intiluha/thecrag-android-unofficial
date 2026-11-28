@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +59,8 @@ import kotlin.math.min
 /**
  * A topo image with its route lines and area outlines drawn on top, in the topo's
  * base coordinate space scaled to the displayed width. Inline it is static with tap
- * handling; the expand button opens a zoomable full-screen copy.
+ * handling; the expand button opens a zoomable full-screen copy, which names the
+ * selected route at the bottom.
  */
 @Composable
 fun TopoView(
@@ -77,6 +81,15 @@ fun TopoView(
         Dialog(onDismissRequest = { fullscreen = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Box(Modifier.fillMaxSize().background(Color.Black)) {
                 ZoomableTopo(topo, selectedRouteId, onRouteTap, onAreaTap)
+                // Which line is lit: on a route page a tap here changes the selection without leaving the zoomed view.
+                topo.routes.firstOrNull { it.id == selectedRouteId }?.let { r ->
+                    Text(
+                        listOfNotNull(r.label?.takeIf { it.isNotBlank() }, r.name, r.grade).joinToString(" · "),
+                        Modifier.align(Alignment.BottomCenter).padding(16.dp).background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        color = Color.White, maxLines = 1,
+                    )
+                }
                 IconButton(onClick = { fullscreen = false }, Modifier.align(Alignment.TopEnd)) {
                     Icon(Icons.Default.Close, "Close", tint = Color.White)
                 }
