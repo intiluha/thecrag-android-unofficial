@@ -40,6 +40,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
@@ -88,7 +90,9 @@ fun TickSheet(
     var tick by remember(gearStyle) { mutableStateOf(initial?.tick?.takeIf { it in ticks } ?: ticks.first()) }
     var date by remember { mutableStateOf(initial?.date ?: LocalDate.now().toString()) }
     var comment by remember { mutableStateOf(initial?.comment ?: "") }
-    var partners by remember { mutableStateOf(initial?.partners ?: "") }
+    // A TextFieldValue, not a String: picking a suggestion rewrites the text and must move the cursor with it.
+    var partnersField by remember { mutableStateOf(TextFieldValue(initial?.partners ?: "")) }
+    val partners = partnersField.text
     var hidePartnerMenu by remember { mutableStateOf(false) }
     var partnersFocused by remember { mutableStateOf(false) }
     // Accounts you follow and past partners, for the "climbed with" suggestions; silently none when offline.
@@ -209,15 +213,14 @@ fun TickSheet(
             val menuOpen = partnersFocused && matches.isNotEmpty() && !hidePartnerMenu
             ExposedDropdownMenuBox(expanded = menuOpen, onExpandedChange = { }) {
                 OutlinedTextField(
-                    partners, { partners = it; hidePartnerMenu = false }, label = { Text(stringResource(R.string.climbed_with)) }, singleLine = true,
+                    partnersField, { partnersField = it; hidePartnerMenu = false }, label = { Text(stringResource(R.string.climbed_with)) }, singleLine = true,
                     placeholder = { Text(stringResource(R.string.climbed_with_hint)) },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).menuAnchor(MenuAnchorType.PrimaryEditable).onFocusChanged { partnersFocused = it.isFocused },
                 )
                 ExposedDropdownMenu(expanded = menuOpen, onDismissRequest = { hidePartnerMenu = true }) {
                     matches.take(8).forEach { c ->
                         DropdownMenuItem(text = { Text("${c.name} (@${c.login})") }, onClick = {
-                            val head = partners.substringBeforeLast(',', "").trim()
-                            partners = (if (head.isEmpty()) "" else "$head, ") + "@${c.login}, "
+                            partnersField = withPartner(partners, c.login)
                             hidePartnerMenu = true
                         })
                     }
@@ -259,4 +262,15 @@ fun WithRoute(routeId: Long?, nodes: NodeRepository, onFailed: (String) -> Unit,
         try { route = nodes.route(routeId) } catch (e: Exception) { onFailed(e.describe()) }
     }
     route?.let { content(it) }
+}
+
+/**
+ * [typed] with the name being typed (the text after the last comma) replaced by `@login, `, and the
+ * cursor at the end, ready for the next partner. Left where it was, the cursor would sit inside the
+ * login just inserted: `@jo|hndoe, `.
+ */
+internal fun withPartner(typed: String, login: String): TextFieldValue {
+    val head = typed.substringBeforeLast(',', "").trim()
+    val text = (if (head.isEmpty()) "" else "$head, ") + "@$login, "
+    return TextFieldValue(text, TextRange(text.length))
 }
