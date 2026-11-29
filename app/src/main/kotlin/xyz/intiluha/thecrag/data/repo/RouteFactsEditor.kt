@@ -10,7 +10,7 @@ import xyz.intiluha.thecrag.domain.RouteDetail
 
 /**
  * Filling in the two facts a climber just off a route knows and theCrag may lack: the number of
- * bolts and the length. Editing is otherwise out of the app's scope; this is the one write to the
+ * bolts and the length. So far this is the app's one write to the
  * guide, offered after logging an ascent and only to accounts theCrag lets edit the route.
  *
  * theCrag grants edit rights per crag (karma, or an editor role), and nothing in the account or the

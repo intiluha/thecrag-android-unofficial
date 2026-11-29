@@ -37,7 +37,9 @@ phone and never your password. Nothing is collected or sent anywhere else.
 - Needs a theCrag account: since November 2026 the website answers its browsing endpoints only
   for logged-in sessions. Without logging in, only search and the map overview work.
 
-Out of scope: adding or editing routes, crags and topos. Use the website for that.
+The guide itself is edited in one place so far: after a tick, if the route has no bolt count or
+length and your account may edit it, the app asks for them and saves them to theCrag. Everything
+else (adding routes, crags and topos, other edits) is done on the website.
 
 ## Screenshots
 
