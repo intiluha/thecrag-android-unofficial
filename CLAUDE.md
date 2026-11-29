@@ -14,5 +14,8 @@ Almost every change here is visible, so before opening a PR refresh the screensh
 - A change the existing shots do not show (a new screen, dialog or state) gets a shot of its own:
   add it to `ScreenshotTest`, and to the README when it is worth showing there.
   A dialog needs the by-hand capture `ScreenshotTest.routeFacts` uses.
-- `map.png` cannot be rendered this way (MapLibre needs a device). Say so in the PR when a change
-  touches the map screen, so the owner can retake it.
+- `map.png` cannot be rendered this way (MapLibre needs a device). It was captured from an Android
+  emulator (API 34, `-gpu lavapipe`; with `swiftshader_indirect` the label outlines come out
+  yellow), with the screenshot data copied into the debug app through `run-as` and the status bar
+  cropped off. That takes several GB of disk and most of this VM's memory, so redo it only when a
+  change touches the map screen; otherwise say in the PR that the map shot is stale.

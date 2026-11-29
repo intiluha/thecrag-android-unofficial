@@ -46,7 +46,7 @@ import java.time.Duration
  * [ScreenshotApp] prepares. Not part of the normal test run: `just screenshots`.
  *
  * A phone of 360x800 dp in dark theme, saved 540 px wide. The map is missing: MapLibre draws
- * with native code that does not run here, so `map.png` still has to come from a device.
+ * with native code that does not run here, so `map.png` comes from an emulator (see CLAUDE.md).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

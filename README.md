@@ -59,8 +59,8 @@ else (adding routes, crags and topos, other edits) is done on the website.
 <img src="docs/screenshots/map.png" width="200" alt="Crags on the map">
 </p>
 
-All but the map are rendered by `just screenshots` from sample data (a crag at Arapiles and a
-made-up logbook); the map is a phone screenshot.
+All show sample data (a crag at Arapiles and a made-up logbook). All but the map are rendered by
+`just screenshots`; the map is captured from an emulator.
 
 ## Install
 
