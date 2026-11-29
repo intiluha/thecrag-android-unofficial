@@ -25,6 +25,7 @@ import xyz.intiluha.thecrag.data.remote.TheCragApi
 import xyz.intiluha.thecrag.data.repo.MapRepository
 import xyz.intiluha.thecrag.data.repo.NodeRepository
 import xyz.intiluha.thecrag.data.repo.RecentStore
+import xyz.intiluha.thecrag.data.repo.RouteFactsEditor
 import xyz.intiluha.thecrag.data.repo.TopoRepository
 import java.io.File
 
@@ -61,6 +62,7 @@ class AppGraph(app: Application) {
     val authApi: AuthApi = ApiFactory.retrofit(authHttp).create(AuthApi::class.java)
     val auth = AuthRepository(authApi, authCookies, store, ApiFactory.json)
     val logbook = LogbookRepository(authApi, auth, app.filesDir, ApiFactory.json)
+    val routeFacts = RouteFactsEditor(authApi, auth, nodes)
 
     /** Drops everything fetched from theCrag except starred areas: in-memory copies and the HTTP disk cache. Blocking; call off the main thread. */
     fun clearCaches() {

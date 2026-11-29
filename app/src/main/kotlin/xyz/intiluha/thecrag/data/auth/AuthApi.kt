@@ -71,4 +71,15 @@ interface AuthApi {
      */
     @POST("api/grade?cookieAuth=1")
     suspend fun parseGrade(@Body body: JsonObject): JsonObject
+
+    /**
+     * Updates a route: `{"data":{"node":id, "submittor":accountId, …}}` with the fields to change, of which
+     * the app sends only `bolts` and `heightText` (API article, "Update Route"). Needs edit rights on the crag.
+     */
+    @POST("api/route/update?cookieAuth=1")
+    suspend fun updateRoute(@Body body: JsonObject): JsonObject
+
+    /** Checks a route update without writing it; used to learn whether the account may edit the route. */
+    @POST("api/route/update/validate?cookieAuth=1")
+    suspend fun validateRouteUpdate(@Body body: JsonObject): JsonObject
 }

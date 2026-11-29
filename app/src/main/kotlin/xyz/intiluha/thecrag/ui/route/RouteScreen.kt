@@ -57,6 +57,7 @@ import xyz.intiluha.thecrag.R
 import xyz.intiluha.thecrag.TheCragApp
 import xyz.intiluha.thecrag.data.repo.NodeRepository
 import xyz.intiluha.thecrag.data.repo.RecentStore
+import xyz.intiluha.thecrag.data.repo.RouteFactsEditor
 import xyz.intiluha.thecrag.data.repo.TopoRepository
 import xyz.intiluha.thecrag.domain.BetaSection
 import xyz.intiluha.thecrag.domain.NodeKind
@@ -191,6 +192,7 @@ fun RouteScreen(
     val myAscents by graph.logbook.ascents.collectAsState()
     val pending by graph.logbook.outbox.collectAsState()
     var showTick by remember { mutableStateOf(false) }
+    var askFacts by remember { mutableStateOf<RouteFactsEditor.Missing?>(null) }
     var selected by remember { mutableStateOf<Ascent?>(null) }
     var editing by remember { mutableStateOf<Ascent?>(null) }
     var selectedPending by remember { mutableStateOf<TickRequest?>(null) }
@@ -230,6 +232,16 @@ fun RouteScreen(
             TickSheet(route, graph.logbook, onDismiss = { showTick = false }) { msg ->
                 showTick = false
                 scope.launch { snackbar.showSnackbar(msg) }
+                // Just climbed it: if theCrag lacks the bolt count or the length and lets this account edit the route, ask.
+                val missing = graph.routeFacts.missing(route)
+                if (missing.any) scope.launch { if (graph.routeFacts.mayEdit(route.id)) askFacts = missing }
+            }
+        }
+        askFacts?.let { missing ->
+            if (route != null) RouteFactsDialog(route, missing, graph.routeFacts, onDismiss = { askFacts = null }) {
+                askFacts = null
+                vm.reload()
+                scope.launch { snackbar.showSnackbar(context.getString(R.string.route_updated)) }
             }
         }
         selected?.let { a ->

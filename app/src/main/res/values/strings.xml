@@ -34,6 +34,12 @@
     <string name="whole_route">Whole route</string>
     <string name="quality">Quality (your stars for the route)</string>
     <string name="attempts">Attempts</string>
+    <string name="route_facts_title">Complete this route?</string>
+    <string name="route_facts_text">theCrag is missing details of %1$s that you can add. What you save goes into the guide for everyone.</string>
+    <string name="route_facts_bolts">Number of bolts</string>
+    <string name="route_facts_height">Length in metres (or e.g. 80ft)</string>
+    <string name="route_updated">Route updated on theCrag.</string>
+    <string name="not_now">Not now</string>
     <string name="expand">Show</string>
     <string name="collapse">Hide</string>
     <string name="climbed_with">Climbed with</string>

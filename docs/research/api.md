@@ -221,6 +221,20 @@ Not available anonymously: `/api/index/summary|detail` (bulk sync), `/api/facet/
   website's name or a `{label, name}` object, as `tick` comes); that `quality: null` on update
   clears it. Because the read side is unverified, an edit sends `quality` only when the rating
   was changed in the form, so a rating the app failed to read is never wiped.
+- **Route update, for the bolts/length prompt (2026-11-28; the write itself is from documentation,
+  not tried live).** *Documented:* `POST /api/route/update` with `{"data":{"node":id,
+  "submittor":accountId, …}}` and any of the route fields; the app sends only `bolts` ("cannot be
+  zero") and `heightText` (metres by default, `100ft` for feet, commas between pitches).
+  `/api/route/update/validate` checks an update without writing it (WADL).
+- **Edit rights (checked live 2026-11-29 from a logged-in browser session).** They are per crag
+  (karma against a threshold that rises with the crag's level, or a granted Editor role; help
+  article "User permissions"), and no read states them: `show=karma` on a node adds nothing,
+  `/api/node/id/N/karma` is closed to web sessions ("insufficient access"), and the account JSON has
+  only `totalKarma`. The website knows because its pages are rendered on the server. What does
+  answer is `POST /api/route/update/validate?cookieAuth=1` with only `node` and `submittor`:
+  `202 {"data":{…}}` for a route the account may edit, `400 {"data":{…},"error":{"canError":"must
+  be an editor or have medium karma for this crag"}}` for one it may not. The app asks that way
+  and takes anything but acceptance as "do not ask".
 - OAuth 1.0a: `/oauth/request_token` → `/oauth/authorize?oauth_token=` → `/oauth/access_token`; consumer key needs the partner agreement. A FOSS app cannot keep a consumer secret private anyway.
 
 ## 6. Terms and licensing summary
