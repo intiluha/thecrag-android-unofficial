@@ -42,16 +42,23 @@ Out of scope: adding or editing routes, crags and topos. Use the website for tha
 ## Screenshots
 
 <p>
-<img src="docs/screenshots/area.png" width="200" alt="A crag: its route list">
-<img src="docs/screenshots/unclimbed.png" width="200" alt="The same crag in the Unclimbed view">
-<img src="docs/screenshots/topo.png" width="200" alt="Topos with the route lines drawn on">
-<img src="docs/screenshots/route.png" width="200" alt="A route page">
+<img src="docs/screenshots/world.png" width="200" alt="The start page: recently opened places, then the regions">
+<img src="docs/screenshots/topo.png" width="200" alt="A crag: its topo">
+<img src="docs/screenshots/area.png" width="200" alt="The crag's route list with your ascents marked">
 </p>
 <p>
-<img src="docs/screenshots/map.png" width="200" alt="Crags on the map">
-<img src="docs/screenshots/logbook.png" width="200" alt="The logbook">
-<img src="docs/screenshots/offline.png" width="200" alt="Starred crags kept offline">
+<img src="docs/screenshots/unclimbed.png" width="200" alt="The same crag in the Unclimbed view">
+<img src="docs/screenshots/route.png" width="200" alt="A route page: your ascents and the topo with the route lines drawn on">
+<img src="docs/screenshots/route-facts.png" width="200" alt="After a tick: the prompt for a missing bolt count, shown to those who may edit the route">
 </p>
+<p>
+<img src="docs/screenshots/logbook.png" width="200" alt="The logbook, with ticks waiting to be sent on top">
+<img src="docs/screenshots/offline.png" width="200" alt="Starred crags kept offline">
+<img src="docs/screenshots/map.png" width="200" alt="Crags on the map">
+</p>
+
+All but the map are rendered by `just screenshots` from sample data (a crag at Arapiles and a
+made-up logbook); the map is a phone screenshot.
 
 ## Install
 

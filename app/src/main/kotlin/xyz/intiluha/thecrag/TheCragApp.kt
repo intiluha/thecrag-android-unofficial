@@ -72,7 +72,8 @@ class AppGraph(app: Application) {
     }
 }
 
-class TheCragApp : Application(), SingletonImageLoader.Factory {
+/** Open so the screenshot tests can start it on prepared data. */
+open class TheCragApp : Application(), SingletonImageLoader.Factory {
     lateinit var graph: AppGraph
         private set
 

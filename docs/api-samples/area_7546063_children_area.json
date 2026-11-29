@@ -1,0 +1,2738 @@
+{
+  "data": [
+    {
+      "ascentCount": 2221956,
+      "asciiName": "Europe",
+      "averageHeight": [
+        31,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        31,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        106829,
+        879252,
+        788261,
+        114732,
+        5216
+      ],
+      "gbRoutes": [
+        0,
+        73669,
+        287236,
+        379679,
+        169046,
+        9595
+      ],
+      "geometry": {
+        "areasize": "13384278880237",
+        "bbox": [
+          -33.9117516,
+          1,
+          177.7630317,
+          81.9597988
+        ],
+        "boundary": [
+          [
+            [
+              "-28.7127500",
+              "66.1631194"
+            ],
+            [
+              "-33.9117516",
+              "37.6508445"
+            ],
+            [
+              "-18.3290934",
+              "27.4249053"
+            ],
+            [
+              "-13.4580750",
+              "27.7905813"
+            ],
+            [
+              "-13.0902121",
+              "28.0377358"
+            ],
+            [
+              "-8.3221500",
+              "35.3556000"
+            ],
+            [
+              "-6.0569346",
+              "35.9610497"
+            ],
+            [
+              "-5.4059946",
+              "36.0054997"
+            ],
+            [
+              "-5.3893976",
+              "35.9505668"
+            ],
+            [
+              "-3.0221059",
+              "35.8414733"
+            ],
+            [
+              "4.9914842",
+              "38.6765988"
+            ],
+            [
+              "11.3802494",
+              "37.6607408"
+            ],
+            [
+              "11.9733502",
+              "34.5712437"
+            ],
+            [
+              "15.4241183",
+              "33.9925005"
+            ],
+            [
+              "28.4544102",
+              "33.5087103"
+            ],
+            [
+              "29.6825500",
+              "34.3469948"
+            ],
+            [
+              "29.6825500",
+              "35.9655816"
+            ],
+            [
+              "28.2403625",
+              "36.1249389"
+            ],
+            [
+              "23.7140000",
+              "39.7365000"
+            ],
+            [
+              "30.8331000",
+              "42.1265000"
+            ],
+            [
+              "33.8310427",
+              "44.1821862"
+            ],
+            [
+              "36.4879491",
+              "45.0734096"
+            ],
+            [
+              "37.5505068",
+              "46.9371159"
+            ],
+            [
+              "38.2809093",
+              "47.0510120"
+            ],
+            [
+              "38.3149840",
+              "47.5920508"
+            ],
+            [
+              "38.7639884",
+              "47.6856829"
+            ],
+            [
+              "38.8427569",
+              "47.8653019"
+            ],
+            [
+              "39.7380139",
+              "47.8278602"
+            ],
+            [
+              "40.0396659",
+              "49.5208161"
+            ],
+            [
+              "37.1850230",
+              "50.3603109"
+            ],
+            [
+              "35.6181838",
+              "50.3603109"
+            ],
+            [
+              "35.1340987",
+              "51.2236130"
+            ],
+            [
+              "34.3085191",
+              "51.2384468"
+            ],
+            [
+              "34.1524531",
+              "51.6889022"
+            ],
+            [
+              "34.4369819",
+              "51.7309711"
+            ],
+            [
+              "33.8310427",
+              "52.3640006"
+            ],
+            [
+              "31.7983085",
+              "52.1209525"
+            ],
+            [
+              "31.3291363",
+              "53.0426266"
+            ],
+            [
+              "32.7532391",
+              "53.3360698"
+            ],
+            [
+              "31.0868041",
+              "54.5092119"
+            ],
+            [
+              "30.9350018",
+              "55.6157050"
+            ],
+            [
+              "28.1235317",
+              "56.1500626"
+            ],
+            [
+              "28.2403625",
+              "56.2724281"
+            ],
+            [
+              "27.5565923",
+              "57.5378470"
+            ],
+            [
+              "27.3519505",
+              "57.5209588"
+            ],
+            [
+              "27.7059073",
+              "57.9019738"
+            ],
+            [
+              "27.3570484",
+              "58.7873502"
+            ],
+            [
+              "28.2143683",
+              "59.3762687"
+            ],
+            [
+              "27.6361270",
+              "60.3833947"
+            ],
+            [
+              "31.5912051",
+              "62.9271737"
+            ],
+            [
+              "29.6685977",
+              "64.9904511"
+            ],
+            [
+              "30.0091738",
+              "67.6818744"
+            ],
+            [
+              "28.9435000",
+              "69.0562126"
+            ],
+            [
+              "33.6017031",
+              "70.1435519"
+            ],
+            [
+              "45.1154000",
+              "77.0407000"
+            ],
+            [
+              "39.9052489",
+              "79.1845363"
+            ],
+            [
+              "38.0841000",
+              "80.5724666"
+            ],
+            [
+              "19.2041016",
+              "81.1650465"
+            ],
+            [
+              "10.5523867",
+              "80.0842937"
+            ],
+            [
+              "-28.7127500",
+              "66.1631194"
+            ]
+          ]
+        ],
+        "center": [
+          71.92564,
+          41.479899
+        ],
+        "lat": 41.479899,
+        "long": 71.92564,
+        "point": [
+          "71.92564005",
+          "41.4798994"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737771,
+      "kudos": 3849556,
+      "locatedness": 21889,
+      "maxPop": 82,
+      "name": "Europe",
+      "numberCircuits": 47,
+      "numberPhotos": 32573,
+      "numberRoutes": 962408,
+      "numberTopos": 40438,
+      "redirectStubs": [],
+      "siblingLabel": 1,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            14884,
+            161697,
+            233061,
+            93474,
+            3506
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 526047,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 1063,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 17887,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 2095,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "gradeBand": [
+            0,
+            298,
+            1487,
+            1136,
+            432,
+            79
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 3861,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            16258,
+            19086,
+            92848,
+            67077,
+            5779
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 215742,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            38163,
+            91571,
+            44212,
+            6471,
+            148
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 187320,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            597,
+            2144,
+            1824,
+            158,
+            0
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 5104,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 2101,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            703,
+            948,
+            467,
+            86,
+            7
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 1188,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 44,
+      "subType": "Region",
+      "totalFavorites": 82380,
+      "type": "area",
+      "urlStub": "europe"
+    },
+    {
+      "ascentCount": 415184,
+      "asciiName": "North America",
+      "averageHeight": [
+        28,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        28,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        16997,
+        173170,
+        144889,
+        24223,
+        1098
+      ],
+      "gbRoutes": [
+        0,
+        9114,
+        77903,
+        108490,
+        37054,
+        1704
+      ],
+      "geometry": {
+        "areasize": "14367412498065",
+        "bbox": [
+          -169.8652125,
+          11.3249295,
+          114.36323,
+          78.252
+        ],
+        "boundary": [
+          [
+            [
+              -168.283,
+              77.8147
+            ],
+            [
+              -167.58,
+              49.7548
+            ],
+            [
+              -106.4080438,
+              15.5567568
+            ],
+            [
+              -93.5761,
+              13.5335
+            ],
+            [
+              -91.203,
+              17.5128
+            ],
+            [
+              -87.4408057,
+              18.3396034
+            ],
+            [
+              -84.8749,
+              23.6794
+            ],
+            [
+              -79.6356635,
+              24.3906219
+            ],
+            [
+              -79.3774847,
+              27.5993352
+            ],
+            [
+              -78.5754828,
+              27.5993352
+            ],
+            [
+              -76.8506293,
+              26.8569026
+            ],
+            [
+              -71.4495728,
+              23.6794
+            ],
+            [
+              -46.2909,
+              51.0985
+            ],
+            [
+              -70.9003,
+              78.252
+            ],
+            [
+              -168.283,
+              77.8147
+            ]
+          ]
+        ],
+        "center": [
+          -27.750991,
+          44.788465
+        ],
+        "lat": 44.788465,
+        "long": -27.750991,
+        "point": [
+          "-27.75099125",
+          "44.78846475"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737675,
+      "kudos": 935159,
+      "locatedness": 96683,
+      "maxPop": 71,
+      "name": "North America",
+      "numberCircuits": 23,
+      "numberPhotos": 9035,
+      "numberRoutes": 239091,
+      "numberTopos": 9786,
+      "redirectStubs": [],
+      "siblingLabel": 2,
+      "styles": [
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 33809,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "gradeBand": [
+            0,
+            249,
+            1061,
+            534,
+            144,
+            23
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 2067,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            890,
+            19994,
+            35375,
+            12748,
+            430
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 70751,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 7,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 1605,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "label": "Traverse",
+          "style": "Traverse",
+          "total": 5,
+          "translate_stub": "dbconfig.route-gear-style.traverse"
+        },
+        {
+          "gradeBand": [
+            0,
+            1548,
+            10375,
+            38212,
+            19328,
+            1198
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 73131,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            3615,
+            27063,
+            17243,
+            1864,
+            19
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 50173,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            612,
+            3473,
+            2222,
+            323,
+            1
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 6722,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 191,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            363,
+            986,
+            899,
+            76,
+            1
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 630,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 4,
+      "subType": "Region",
+      "totalFavorites": 29847,
+      "type": "area",
+      "urlStub": "north-america"
+    },
+    {
+      "ascentCount": 2054829,
+      "asciiName": "Oceania",
+      "averageHeight": [
+        21,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        21,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        130636,
+        646987,
+        757039,
+        164735,
+        1969
+      ],
+      "gbRoutes": [
+        0,
+        11284,
+        36599,
+        55179,
+        17722,
+        726
+      ],
+      "geometry": {
+        "areasize": "51935470008649",
+        "bbox": [
+          -179.9883336,
+          -47.6120467,
+          179.9412918,
+          37.137854
+        ],
+        "boundary": [
+          [
+            [
+              141.0198249,
+              -9.3472381
+            ],
+            [
+              132.303,
+              -8.53467
+            ],
+            [
+              112.615,
+              -16.7597
+            ],
+            [
+              105.1466694,
+              -23.0815464
+            ],
+            [
+              105.1466694,
+              -48.576095
+            ],
+            [
+              179.9412918,
+              -48.576095
+            ],
+            [
+              179.9412918,
+              15.0497773
+            ],
+            [
+              141.3745698,
+              30.1606037
+            ],
+            [
+              127.5582652,
+              7.669568
+            ],
+            [
+              126.8572457,
+              5.1685836
+            ],
+            [
+              141.0198249,
+              -1.8858831
+            ],
+            [
+              141.0198249,
+              -9.3472381
+            ]
+          ]
+        ],
+        "center": [
+          -0.023521,
+          -5.237096
+        ],
+        "lat": -5.237096,
+        "long": -0.023521,
+        "point": [
+          "-0.0235209",
+          "-5.23709635"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737891,
+      "kudos": 3682310,
+      "locatedness": 26706,
+      "maxPop": 100,
+      "name": "Oceania",
+      "numberCircuits": 108,
+      "numberPhotos": 24350,
+      "numberRoutes": 130252,
+      "numberTopos": 33051,
+      "redirectStubs": [
+        "pacific-islands"
+      ],
+      "siblingLabel": 3,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            774,
+            6936,
+            13384,
+            5220,
+            121
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 27761,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 1,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 5717,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 513,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "gradeBand": [
+            0,
+            32,
+            165,
+            51,
+            10,
+            5
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 301,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            3420,
+            8836,
+            26442,
+            10771,
+            590
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 56114,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            5761,
+            17137,
+            12544,
+            1416,
+            2
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 37511,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            216,
+            660,
+            536,
+            46,
+            1
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 1645,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 506,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            79,
+            35,
+            8,
+            0,
+            0
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 183,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 5,
+      "subType": "Region",
+      "totalFavorites": 37178,
+      "type": "area",
+      "urlStub": "oceania"
+    },
+    {
+      "ascentCount": 322835,
+      "asciiName": "Asia",
+      "averageHeight": [
+        31,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        31,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        793,
+        83578,
+        170707,
+        25572,
+        220
+      ],
+      "gbRoutes": [
+        0,
+        719,
+        9377,
+        21007,
+        6864,
+        291
+      ],
+      "geometry": {
+        "areasize": "34275889487114",
+        "bbox": [
+          1,
+          -16.7597,
+          152.0042341,
+          55.505385
+        ],
+        "boundary": [
+          [
+            [
+              58.8263,
+              54.7009
+            ],
+            [
+              150.233,
+              52.1892
+            ],
+            [
+              152.0042341,
+              44.7149637
+            ],
+            [
+              127.5582652,
+              7.669568
+            ],
+            [
+              126.8572457,
+              5.1685836
+            ],
+            [
+              141.0198249,
+              -1.8858831
+            ],
+            [
+              141.0198249,
+              -9.3472381
+            ],
+            [
+              132.303,
+              -8.53467
+            ],
+            [
+              112.615,
+              -16.7597
+            ],
+            [
+              64.8029,
+              17.1856
+            ],
+            [
+              41.5997,
+              41.412
+            ],
+            [
+              58.8263,
+              54.7009
+            ]
+          ]
+        ],
+        "center": [
+          76.502117,
+          19.372843
+        ],
+        "lat": 19.372843,
+        "long": 76.502117,
+        "point": [
+          "76.50211705",
+          "19.3728425"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737747,
+      "kudos": 750788,
+      "locatedness": 67813,
+      "maxPop": 85,
+      "name": "Asia",
+      "numberCircuits": 7,
+      "numberPhotos": 4640,
+      "numberRoutes": 40508,
+      "numberTopos": 6507,
+      "redirectStubs": [],
+      "siblingLabel": 4,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            102,
+            6528,
+            13599,
+            4311,
+            173
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 25657,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 20,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 740,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 81,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "gradeBand": [
+            0,
+            39,
+            128,
+            26,
+            9,
+            2
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 225,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            250,
+            706,
+            5432,
+            2209,
+            111
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 9466,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            234,
+            1494,
+            1272,
+            183,
+            1
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 3386,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            34,
+            190,
+            166,
+            25,
+            0
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 466,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 305,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            18,
+            23,
+            38,
+            7,
+            0
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 162,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 31,
+      "subType": "Region",
+      "totalFavorites": 8821,
+      "type": "area",
+      "urlStub": "asia"
+    },
+    {
+      "ascentCount": 68807,
+      "asciiName": "Africa",
+      "averageHeight": [
+        58,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        58,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        2555,
+        29233,
+        20962,
+        6322,
+        640
+      ],
+      "gbRoutes": [
+        0,
+        1868,
+        8757,
+        10995,
+        5103,
+        472
+      ],
+      "geometry": {
+        "areasize": "51736261117129",
+        "bbox": [
+          -27.6581187,
+          -41.1761476,
+          63.9678578,
+          38.6765988
+        ],
+        "boundary": [
+          [
+            [
+              "11.3802494",
+              "37.6607408"
+            ],
+            [
+              "4.9914842",
+              "38.6765988"
+            ],
+            [
+              "-3.0221059",
+              "35.8414733"
+            ],
+            [
+              "-5.3893976",
+              "35.9505668"
+            ],
+            [
+              "-5.4059946",
+              "36.0054997"
+            ],
+            [
+              "-6.0569346",
+              "35.9610497"
+            ],
+            [
+              "-8.3221500",
+              "35.3556000"
+            ],
+            [
+              "-13.0902121",
+              "28.0377358"
+            ],
+            [
+              "-27.6581187",
+              "17.8560768"
+            ],
+            [
+              "-21.5057750",
+              "-0.6562376"
+            ],
+            [
+              "-15.3419066",
+              "-41.1761476"
+            ],
+            [
+              "29.6465688",
+              "-41.1761476"
+            ],
+            [
+              "63.9678578",
+              "-21.3275879"
+            ],
+            [
+              "63.9678578",
+              "-8.2263527"
+            ],
+            [
+              "52.2220997",
+              "12.0890977"
+            ],
+            [
+              "51.0101523",
+              "12.3684917"
+            ],
+            [
+              "44.8077000",
+              "11.3881000"
+            ],
+            [
+              "43.6223797",
+              "12.0890977"
+            ],
+            [
+              "43.3039479",
+              "12.7907932"
+            ],
+            [
+              "42.6687984",
+              "13.5526296"
+            ],
+            [
+              "34.4301960",
+              "27.8450814"
+            ],
+            [
+              "34.9225208",
+              "29.4544807"
+            ],
+            [
+              "34.2441151",
+              "31.3397319"
+            ],
+            [
+              "34.0848133",
+              "31.4701894"
+            ],
+            [
+              "29.6825500",
+              "34.3469948"
+            ],
+            [
+              "28.4544102",
+              "33.5087103"
+            ],
+            [
+              "15.4241183",
+              "33.9925005"
+            ],
+            [
+              "11.9733502",
+              "34.5712437"
+            ],
+            [
+              "11.3802494",
+              "37.6607408"
+            ]
+          ]
+        ],
+        "center": [
+          18.15487,
+          -1.249774
+        ],
+        "lat": -1.249774,
+        "long": 18.15487,
+        "point": [
+          "15.90518938079",
+          "-4.10232006353"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737843,
+      "kudos": 165668,
+      "locatedness": 83073,
+      "maxPop": 66,
+      "name": "Africa",
+      "numberPhotos": 2593,
+      "numberRoutes": 28129,
+      "numberTopos": 3219,
+      "redirectStubs": [],
+      "siblingLabel": 5,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            195,
+            2858,
+            3609,
+            1100,
+            18
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 8099,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 1,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 221,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 25,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "gradeBand": [
+            0,
+            6,
+            17,
+            2,
+            0,
+            0
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 25,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            373,
+            543,
+            4466,
+            3760,
+            453
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 10033,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            1279,
+            5193,
+            2719,
+            179,
+            0
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 9502,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            9,
+            85,
+            77,
+            6,
+            0
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 180,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 31,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            4,
+            4,
+            1,
+            0,
+            0
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 12,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 58,
+      "subType": "Region",
+      "totalFavorites": 2084,
+      "type": "area",
+      "urlStub": "africa"
+    },
+    {
+      "ascentCount": 60805,
+      "asciiName": "South America",
+      "averageHeight": [
+        60,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        60,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        420,
+        16226,
+        31697,
+        4926,
+        56
+      ],
+      "gbRoutes": [
+        0,
+        566,
+        6889,
+        19206,
+        7181,
+        344
+      ],
+      "geometry": {
+        "areasize": "30855706270998",
+        "bbox": [
+          -85.0506594,
+          -58.6983,
+          70.48556111,
+          13.1002445
+        ],
+        "boundary": [
+          [
+            [
+              -78.371,
+              5.56642
+            ],
+            [
+              -76.4374,
+              11.6465
+            ],
+            [
+              -71.4495728,
+              13.1002445
+            ],
+            [
+              -70.1691908,
+              12.3520604
+            ],
+            [
+              -68.6914828,
+              11.7819625
+            ],
+            [
+              -68.1634524,
+              11.8623161
+            ],
+            [
+              -67.6288955,
+              12.4354693
+            ],
+            [
+              -62.0358279,
+              12.0145716
+            ],
+            [
+              -61.7034914,
+              10.9649673
+            ],
+            [
+              -61.9836428,
+              10.0305673
+            ],
+            [
+              -60.7159613,
+              9.836541
+            ],
+            [
+              -60.0790683,
+              10.881571
+            ],
+            [
+              -48.2684328,
+              8.3172821
+            ],
+            [
+              -27.4823,
+              -4.69396
+            ],
+            [
+              -60.0790683,
+              -46.4055
+            ],
+            [
+              -53.1903078,
+              -53.4400845
+            ],
+            [
+              -68.2636,
+              -58.6983
+            ],
+            [
+              -76.4374,
+              -54.0293177
+            ],
+            [
+              -80.9198,
+              -46.4055
+            ],
+            [
+              -85.0506594,
+              -4.69396
+            ],
+            [
+              -85.0506594,
+              2.2376806
+            ],
+            [
+              -78.371,
+              5.56642
+            ]
+          ]
+        ],
+        "center": [
+          -7.282549,
+          -22.799028
+        ],
+        "lat": -22.799028,
+        "long": -7.282549,
+        "point": [
+          "-7.28254914",
+          "-22.79902775"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737819,
+      "kudos": 139268,
+      "locatedness": 169761,
+      "maxPop": 58,
+      "name": "South America",
+      "numberCircuits": 5,
+      "numberPhotos": 1626,
+      "numberRoutes": 36511,
+      "numberTopos": 2461,
+      "redirectStubs": [],
+      "siblingLabel": 6,
+      "styles": [
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 536,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "gradeBand": [
+            0,
+            2,
+            3,
+            1,
+            0,
+            0
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 9,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            303,
+            4569,
+            13969,
+            4788,
+            137
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 25158,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 11,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 165,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "label": "Traverse",
+          "style": "Traverse",
+          "total": 1,
+          "translate_stub": "dbconfig.route-gear-style.traverse"
+        },
+        {
+          "gradeBand": [
+            0,
+            24,
+            441,
+            2248,
+            2065,
+            205
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 5390,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            184,
+            1614,
+            2489,
+            227,
+            1
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 4695,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            16,
+            46,
+            78,
+            11,
+            1
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 173,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 9,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            2,
+            56,
+            139,
+            23,
+            0
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 364,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 14,
+      "subType": "Region",
+      "totalFavorites": 1989,
+      "type": "area",
+      "urlStub": "south-america"
+    },
+    {
+      "ascentCount": 49301,
+      "asciiName": "Middle East",
+      "averageHeight": [
+        40,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        40,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        52,
+        12745,
+        22807,
+        5540,
+        40
+      ],
+      "gbRoutes": [
+        0,
+        87,
+        2840,
+        4767,
+        1898,
+        81
+      ],
+      "geometry": {
+        "areasize": "7548133432053",
+        "bbox": [
+          23.714,
+          11.3881,
+          63.3527,
+          43.579627
+        ],
+        "boundary": [
+          [
+            [
+              "33.9093000",
+              "31.6110000"
+            ],
+            [
+              "34.4301960",
+              "27.8450814"
+            ],
+            [
+              "42.6687984",
+              "13.5526296"
+            ],
+            [
+              "43.3039479",
+              "12.7907932"
+            ],
+            [
+              "43.6223797",
+              "12.0890977"
+            ],
+            [
+              "44.8077000",
+              "11.3881000"
+            ],
+            [
+              "51.0101523",
+              "12.3684917"
+            ],
+            [
+              "52.2220997",
+              "12.0890977"
+            ],
+            [
+              "54.2307193",
+              "11.5527616"
+            ],
+            [
+              "61.5948000",
+              "23.5183000"
+            ],
+            [
+              "63.3527000",
+              "26.5440000"
+            ],
+            [
+              "61.2433000",
+              "30.1781000"
+            ],
+            [
+              "61.5070000",
+              "36.2750000"
+            ],
+            [
+              "56.5851000",
+              "38.3026000"
+            ],
+            [
+              "52.6300000",
+              "37.8182000"
+            ],
+            [
+              "48.9386000",
+              "41.9306000"
+            ],
+            [
+              "38.6453560",
+              "41.3522981"
+            ],
+            [
+              "35.2615669",
+              "42.2694022"
+            ],
+            [
+              "30.8331000",
+              "42.1265000"
+            ],
+            [
+              "23.7140000",
+              "39.7365000"
+            ],
+            [
+              "33.9093000",
+              "31.6110000"
+            ]
+          ]
+        ],
+        "center": [
+          43.53335,
+          27.483863
+        ],
+        "lat": 27.483863,
+        "long": 43.53335,
+        "point": [
+          "46.46752598528",
+          "28.60866916405"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737867,
+      "kudos": 109551,
+      "locatedness": 28728,
+      "maxPop": 72,
+      "name": "Middle East",
+      "numberPhotos": 1085,
+      "numberRoutes": 10112,
+      "numberTopos": 1302,
+      "redirectStubs": [],
+      "siblingLabel": 7,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            11,
+            2246,
+            4080,
+            1702,
+            71
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 8409,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 2,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 62,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 13,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "gradeBand": [
+            0,
+            3,
+            12,
+            3,
+            0,
+            0
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 19,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            11,
+            8,
+            330,
+            162,
+            9
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 592,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            35,
+            466,
+            243,
+            25,
+            0
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 815,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            3,
+            74,
+            37,
+            2,
+            0
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 130,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 21,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            21,
+            17,
+            3,
+            1,
+            1
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 49,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 15,
+      "subType": "Region",
+      "totalFavorites": 989,
+      "type": "area",
+      "urlStub": "middle-east"
+    },
+    {
+      "ascentCount": 2159,
+      "asciiName": "Central America",
+      "averageHeight": [
+        22,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        22,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        3,
+        653,
+        1047,
+        131,
+        0
+      ],
+      "gbRoutes": [
+        0,
+        11,
+        498,
+        919,
+        250,
+        3
+      ],
+      "geometry": {
+        "areasize": "4936085381824",
+        "bbox": [
+          -92.3895453,
+          7.0078766,
+          -59.2498106,
+          27.5993352
+        ],
+        "boundary": [
+          [
+            [
+              -78.371,
+              5.56642
+            ],
+            [
+              -76.4374,
+              11.6465
+            ],
+            [
+              -71.4495728,
+              13.1002445
+            ],
+            [
+              -70.1691908,
+              12.3520604
+            ],
+            [
+              -68.6914828,
+              11.7819625
+            ],
+            [
+              -68.1634524,
+              11.8623161
+            ],
+            [
+              -67.6288955,
+              12.4354693
+            ],
+            [
+              -62.0358279,
+              12.0145716
+            ],
+            [
+              -61.7034914,
+              10.9649673
+            ],
+            [
+              -61.9836428,
+              10.0305673
+            ],
+            [
+              -60.9948733,
+              9.8736627
+            ],
+            [
+              -60.7159613,
+              9.836541
+            ],
+            [
+              -58.7191962,
+              13.1002445
+            ],
+            [
+              -60.1776,
+              16.3356
+            ],
+            [
+              -60.7159613,
+              19.4668486
+            ],
+            [
+              -71.4495728,
+              23.6794
+            ],
+            [
+              -76.8506293,
+              26.8569026
+            ],
+            [
+              -78.5754828,
+              27.5993352
+            ],
+            [
+              -79.3774847,
+              27.5993352
+            ],
+            [
+              -79.6356635,
+              24.3906219
+            ],
+            [
+              -84.8749,
+              23.6794
+            ],
+            [
+              -87.4237,
+              18.349
+            ],
+            [
+              -91.203,
+              17.5128
+            ],
+            [
+              -93.5761,
+              13.5335
+            ],
+            [
+              -86.7206,
+              7.48739
+            ],
+            [
+              -78.371,
+              5.56642
+            ]
+          ]
+        ],
+        "center": [
+          -75.819678,
+          17.303606
+        ],
+        "lat": 17.303606,
+        "long": -75.819678,
+        "point": [
+          "-76.1476481",
+          "18.98363575"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737795,
+      "kudos": 4759,
+      "locatedness": 76210,
+      "maxPop": 37,
+      "name": "Central America",
+      "numberPhotos": 303,
+      "numberRoutes": 1777,
+      "numberTopos": 167,
+      "redirectStubs": [],
+      "siblingLabel": 8,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            8,
+            460,
+            853,
+            236,
+            2
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 1639,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Via Ferrata",
+          "style": "Via Ferrata",
+          "total": 2,
+          "translate_stub": "dbconfig.route-gear-style.via-ferrata"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 8,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            10,
+            23,
+            8,
+            1
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 45,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            3,
+            21,
+            26,
+            4,
+            0
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 56,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            5,
+            1,
+            0,
+            0
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 15,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 12,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        }
+      ],
+      "subAreaCount": 8,
+      "subType": "Region",
+      "totalFavorites": 117,
+      "type": "area",
+      "urlStub": "central-america"
+    },
+    {
+      "ascentCount": 15,
+      "asciiName": "Arctic Region",
+      "averageHeight": [
+        548,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        550,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        1,
+        8,
+        4,
+        1,
+        0
+      ],
+      "gbRoutes": [
+        0,
+        2,
+        20,
+        33,
+        8,
+        0
+      ],
+      "geometry": {
+        "bbox": [
+          -75.2178977,
+          59.1308631,
+          22.3242187,
+          85.031951
+        ],
+        "center": [
+          -26.446839,
+          72.081407
+        ],
+        "lat": 72.081407,
+        "long": -26.446839,
+        "point": [
+          "-26.4468395",
+          "72.08140705"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737915,
+      "isEmerge": 1,
+      "kudos": 21,
+      "name": "Arctic Region",
+      "numberPhotos": 16,
+      "numberRoutes": 78,
+      "numberTopos": 11,
+      "redirectStubs": [],
+      "siblingLabel": 9,
+      "styles": [
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 5,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 2,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            2,
+            5,
+            11,
+            0,
+            0
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 21,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            12,
+            18,
+            3,
+            0
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 33,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            0,
+            2,
+            5,
+            0
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 17,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 3,
+      "subType": "Region",
+      "totalFavorites": 3,
+      "type": "area",
+      "urlStub": "arctic-region"
+    },
+    {
+      "ascentCount": 6,
+      "asciiName": "Antarctica",
+      "averageHeight": [
+        640,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        640,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ],
+      "gbRoutes": [
+        0,
+        4,
+        0,
+        4,
+        0,
+        0
+      ],
+      "geometry": {
+        "bbox": [
+          -61.4630127,
+          -84.8415763,
+          179.1677857,
+          -60.7346649
+        ],
+        "center": [
+          58.852387,
+          -72.788121
+        ],
+        "lat": -72.788121,
+        "long": 58.852387,
+        "point": [
+          "58.8523865",
+          "-72.7881206"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11884753,
+      "maxPop": 9,
+      "name": "Antarctica",
+      "numberPhotos": 129,
+      "numberRoutes": 22,
+      "numberTopos": 0,
+      "redirectStubs": [],
+      "siblingLabel": 10,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 2,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 18,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 2,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 2,
+      "subType": "Region",
+      "type": "area",
+      "urlStub": "antarctica"
+    },
+    {
+      "ascentCount": 18843,
+      "asciiName": "Virtual",
+      "averageHeight": [
+        4,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        4,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        0,
+        223,
+        5117,
+        2877,
+        7
+      ],
+      "gbRoutes": [
+        0,
+        7,
+        4237,
+        25847,
+        27554,
+        764
+      ],
+      "geometry": {
+        "bbox": [
+          104.8648176,
+          17.3322716,
+          109.0245559,
+          17.5922626
+        ],
+        "center": [
+          106.944687,
+          17.462267
+        ],
+        "lat": 17.462267,
+        "long": 106.944687,
+        "point": [
+          "106.94468675",
+          "17.4622671"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": "3160295328",
+      "kudos": 8260,
+      "maxPop": 84,
+      "name": "Virtual",
+      "numberPhotos": 58,
+      "numberRoutes": 58777,
+      "numberTopos": 0,
+      "redirectStubs": [],
+      "siblingLabel": 11,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            7,
+            208,
+            471,
+            147,
+            10
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 812,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 1,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 624,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            4128,
+            25309,
+            27422,
+            752
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 57340,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        }
+      ],
+      "subAreaCount": 10,
+      "subType": "Region",
+      "totalFavorites": 115,
+      "type": "area",
+      "urlStub": "virtual"
+    },
+    {
+      "ascentCount": 1676,
+      "asciiName": "test area",
+      "averageHeight": [
+        52,
+        "m"
+      ],
+      "depth": 1,
+      "displayAverageHeight": [
+        52,
+        "m"
+      ],
+      "gbAscents": [
+        0,
+        47,
+        161,
+        201,
+        52,
+        0
+      ],
+      "gbRoutes": [
+        0,
+        257,
+        629,
+        867,
+        580,
+        51
+      ],
+      "geometry": {
+        "areasize": 119450405,
+        "bbox": [
+          -179.9179337,
+          -71.5999819,
+          179.9412918,
+          77.8302011
+        ],
+        "boundary": [
+          [
+            [
+              -56.7443848,
+              -63.1220888
+            ],
+            [
+              -56.552124,
+              -63.1220888
+            ],
+            [
+              -56.552124,
+              -63.2336274
+            ],
+            [
+              -56.7443848,
+              -63.2336274
+            ],
+            [
+              -56.7443848,
+              -63.1220888
+            ]
+          ]
+        ],
+        "center": [
+          0.011679,
+          3.11511
+        ],
+        "lat": 3.11511,
+        "long": 0.011679,
+        "point": [
+          "0.01167905",
+          "3.1151096"
+        ]
+      },
+      "hasUnarchivedChildren": 1,
+      "hide": {},
+      "id": 11737939,
+      "kudos": 1713,
+      "locatedness": 9870528,
+      "maxPop": 36,
+      "name": "test area",
+      "numberCircuits": 3,
+      "numberPhotos": 289,
+      "numberRoutes": 2984,
+      "numberTopos": 256,
+      "redirectStubs": [],
+      "siblingLabel": 12,
+      "styles": [
+        {
+          "gradeBand": [
+            0,
+            69,
+            337,
+            408,
+            108,
+            6
+          ],
+          "label": "Sport",
+          "style": "Sport",
+          "total": 1060,
+          "translate_stub": "dbconfig.route-gear-style.sport"
+        },
+        {
+          "label": "Unknown",
+          "style": "Unknown",
+          "total": 360,
+          "translate_stub": "dbconfig.route-gear-style.unknown"
+        },
+        {
+          "label": "Aid",
+          "style": "Aid",
+          "total": 9,
+          "translate_stub": "dbconfig.route-gear-style.aid"
+        },
+        {
+          "gradeBand": [
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ],
+          "label": "Ice",
+          "style": "Ice",
+          "total": 4,
+          "translate_stub": "dbconfig.route-gear-style.ice"
+        },
+        {
+          "gradeBand": [
+            0,
+            79,
+            63,
+            367,
+            464,
+            44
+          ],
+          "label": "Boulder",
+          "style": "Boulder",
+          "total": 1145,
+          "translate_stub": "dbconfig.route-gear-style.boulder"
+        },
+        {
+          "gradeBand": [
+            0,
+            40,
+            121,
+            38,
+            5,
+            1
+          ],
+          "label": "Trad",
+          "style": "Trad",
+          "total": 296,
+          "translate_stub": "dbconfig.route-gear-style.trad"
+        },
+        {
+          "gradeBand": [
+            0,
+            2,
+            8,
+            6,
+            3,
+            0
+          ],
+          "label": "Top Rope",
+          "style": "Top Rope",
+          "total": 107,
+          "translate_stub": "dbconfig.route-gear-style.top-rope"
+        },
+        {
+          "label": "DWS",
+          "style": "Deep Water",
+          "total": 2,
+          "translate_stub": "dbconfig.route-gear-style.dws"
+        },
+        {
+          "gradeBand": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "label": "Alpine",
+          "style": "Alpine",
+          "total": 1,
+          "translate_stub": "dbconfig.route-gear-style.alpine"
+        }
+      ],
+      "subAreaCount": 35,
+      "subType": "Region",
+      "totalFavorites": 96,
+      "type": "area",
+      "urlStub": "test-area"
+    }
+  ],
+  "query": {
+    "arg": "children/area",
+    "entity": "node",
+    "id": "7546063",
+    "request": "id"
+  }
+}

@@ -91,7 +91,18 @@ android {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
     testOptions {
-        unitTests.isIncludeAndroidResources = false
+        // Android resources are on the test classpath for the README screenshots (ScreenshotTest),
+        // which render the real screens under Robolectric. They run only with -Pscreenshots
+        // (`just screenshots`): they fetch the topo photos and take a while.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            if (project.hasProperty("screenshots")) {
+                it.systemProperty("roborazzi.test.record", "true")
+                it.maxHeapSize = "1536m"
+            } else {
+                it.exclude("**/screenshots/**")
+            }
+        }
     }
 }
 
@@ -123,4 +134,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
 }

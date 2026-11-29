@@ -38,6 +38,10 @@ lint: nix-check
 # Run lint + unit tests
 check: lint test
 
+# Re-render the README screenshots in docs/screenshots from the real screens (no device; see ScreenshotTest)
+screenshots: nix-check
+    gradle :app:testDebugUnitTest -Pscreenshots --tests '*ScreenshotTest'
+
 # Build the debug APK ("theCrag Dev", installs beside the release build)
 build: nix-check
     gradle :app:assembleDebug
