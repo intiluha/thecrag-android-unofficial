@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,7 +74,10 @@ fun <T> StateBox(state: UiState<T>, onRetry: () -> Unit, onLogin: (() -> Unit)? 
 @Composable
 fun Breadcrumbs(crumbs: List<Crumb>, onClick: (Long) -> Unit) {
     if (crumbs.isEmpty()) return
-    LazyRow(contentPadding = PaddingValues(horizontal = 8.dp)) {
+    // Starts at its right end: the nearest ancestors are the ones worth reading, "World" and the
+    // country are a swipe away. Starting on the last crumb makes the row lay out with its end in view.
+    val state = rememberSaveable(crumbs, saver = LazyListState.Saver) { LazyListState(crumbs.lastIndex) }
+    LazyRow(state = state, contentPadding = PaddingValues(horizontal = 8.dp)) {
         items(crumbs.size) { i ->
             val c = crumbs[i]
             TextButton(onClick = { onClick(c.id) }) { Text(c.name, maxLines = 1) }
