@@ -20,10 +20,10 @@ class LogbookCsvTest {
             ),
         )
         val lines = csv.split("\r\n")
-        assertEquals("date,route,grade,tick,tick_name,gear_style,crag,comment,climbed_with,route_id,ascent_id,pitches,quality", lines[0])
-        assertEquals("2026-10-20,\"Say \"\"hi\"\", now\",6a+,RP,Red point,sport,\"Ohanavan, West\",\"two\nlines\",,102,2,,", lines[1])
-        assertEquals("2026-10-01,Plain,6a+,RP,Red point,sport,\"Ohanavan, West\",,,101,1,,", lines[2])
-        assertEquals(",No date,6a+,RP,Red point,sport,\"Ohanavan, West\",,,103,3,,", lines[3])
+        assertEquals("date,route,grade,tick,tick_name,gear_style,crag,comment,climbed_with,route_id,ascent_id,pitches,quality,my_grade", lines[0])
+        assertEquals("2026-10-20,\"Say \"\"hi\"\", now\",6a+,RP,Red point,sport,\"Ohanavan, West\",\"two\nlines\",,102,2,,,", lines[1])
+        assertEquals("2026-10-01,Plain,6a+,RP,Red point,sport,\"Ohanavan, West\",,,101,1,,,", lines[2])
+        assertEquals(",No date,6a+,RP,Red point,sport,\"Ohanavan, West\",,,103,3,,,", lines[3])
         assertEquals("ends with CRLF", "", lines[4])
         assertEquals(5, lines.size)
     }
@@ -32,17 +32,17 @@ class LogbookCsvTest {
     fun pitchesColumnListsTheRecordedPitchNumbers() {
         val partial = ascent(4, "2026-10-02", "Long one", null).copy(pitches = listOf(PitchTick(2), PitchTick(1, "onsight")))
         val lines = LogbookCsv.toString(listOf(partial)).split("\r\n")
-        assertEquals("2026-10-02,Long one,6a+,RP,Red point,sport,\"Ohanavan, West\",,,104,4,1 2,", lines[1])
+        assertEquals("2026-10-02,Long one,6a+,RP,Red point,sport,\"Ohanavan, West\",,,104,4,1 2,,", lines[1])
     }
 
     @Test
     fun qualityColumnCarriesTheRatingLabel() {
         val lines = LogbookCsv.toString(listOf(ascent(5, "2026-10-03", "Gem", null).copy(quality = "megaclassic"))).split("\r\n")
-        assertEquals("2026-10-03,Gem,6a+,RP,Red point,sport,\"Ohanavan, West\",,,105,5,,megaclassic", lines[1])
+        assertEquals("2026-10-03,Gem,6a+,RP,Red point,sport,\"Ohanavan, West\",,,105,5,,megaclassic,", lines[1])
     }
 
     @Test
     fun emptyLogbookIsJustTheHeader() {
-        assertEquals("date,route,grade,tick,tick_name,gear_style,crag,comment,climbed_with,route_id,ascent_id,pitches,quality\r\n", LogbookCsv.toString(emptyList()))
+        assertEquals("date,route,grade,tick,tick_name,gear_style,crag,comment,climbed_with,route_id,ascent_id,pitches,quality,my_grade\r\n", LogbookCsv.toString(emptyList()))
     }
 }

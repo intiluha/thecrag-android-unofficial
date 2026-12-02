@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -148,8 +149,21 @@ class ScreenshotTest {
     @Test
     fun logbook() {
         show { LogbookScreen({}, {}) }
-        settle("Kachoong")
+        settle("Orestes")
         save("logbook")
+    }
+
+    /** The logbook narrowed down: clean ascents of routes graded 21 or harder. */
+    @Test
+    fun logbookFiltered() {
+        show { LogbookScreen({}, {}) }
+        settle("Orestes")
+        compose.onNodeWithContentDescription("Filters").performClick()
+        compose.onNodeWithText("Sends").performClick()
+        compose.onNodeWithText("Grade").performClick()
+        compose.onNodeWithText("21 and harder").performClick()
+        settle("5 of 13 ascents")
+        save("logbook-filtered")
     }
 
     @Test

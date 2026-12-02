@@ -70,6 +70,8 @@ data class RouteDetail(
     /** `Free`, `Boulder`, …; with [gradeContext] it tells theCrag's parser how to read a typed grade. */
     val gradeStyle: String?,
     val gradeBand: Int,
+    /** The middle of the grade's range on theCrag's internal scale, which all grade systems share; null when ungraded. */
+    val gradeScore: Int? = null,
     val style: String?,
     /** Lower-case gear style as the API names it (`sport`, `trad`, `boulder`); the default `climbedGearStyle` of a tick. */
     val styleStub: String?,

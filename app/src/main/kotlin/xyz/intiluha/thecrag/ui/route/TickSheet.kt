@@ -118,7 +118,7 @@ fun TickSheet(
             grade = route.grade, gradeBand = route.gradeBand, cragName = route.ancestors.lastOrNull()?.name, createdAt = System.currentTimeMillis(),
             attempts = attempts.trim().toIntOrNull(), proposedGrade = proposedGrade.trim().ifBlank { null },
             gradeContext = route.gradeContext, gradeStyle = route.gradeStyle, partners = partners.trim().trimEnd(',').trim(),
-            pitches = pitches.sorted(), routePitches = route.pitches, quality = quality,
+            pitches = pitches.sorted(), routePitches = route.pitches, quality = quality, gradeScore = route.gradeScore,
         )
         scope.launch {
             busy = true

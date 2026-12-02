@@ -37,6 +37,8 @@ data class NodeDto(
     /** `Free`, `Boulder`, `Aid`…: the grade type, which theCrag's grade parser takes as `style`. */
     val gradeStyle: String? = null,
     @Serializable(with = LenientIntOrNull::class) val gradeBand: Int? = null,
+    /** The grade's range on theCrag's internal scale, `[326,338]`. */
+    val rawGrade: JsonElement? = null,
     val style: String? = null,
     val styleStub: String? = null,
     @Serializable(with = LenientIntOrNull::class) val stars: Int? = null,

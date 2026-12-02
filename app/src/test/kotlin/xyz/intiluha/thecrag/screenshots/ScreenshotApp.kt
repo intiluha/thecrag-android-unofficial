@@ -154,7 +154,7 @@ class ScreenshotApp : TheCragApp() {
 
         private var nextId = 1L
         private fun ascent(date: String, name: String, grade: String, band: Int, tick: String, tickName: String, crag: String, style: String = "sport", routeId: Long? = null, quality: String? = null) =
-            Ascent(nextId++, routeId ?: (1000 + nextId), name, grade, band, tick, tickName, style, date, null, crag, quality = quality)
+            Ascent(nextId++, routeId ?: (1000 + nextId), name, grade, band, tick, tickName, style, date, null, crag, quality = quality, gradeScore = 276 + (grade.toInt() - 23) * 14)
 
         /** Made up. The first rows are routes of the starred crag, so its route list shows ticks and the Unclimbed view has something to hide. */
         val LOGBOOK = listOf(

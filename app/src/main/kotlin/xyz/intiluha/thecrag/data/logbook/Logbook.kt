@@ -19,6 +19,7 @@ data class Ascent(
     val id: Long,
     val routeId: Long?,
     val routeName: String,
+    /** The route's grade as the guide has it (the consensus), with its band; never the grade the climber proposed, which is [proposedGrade]. */
     val grade: String?,
     val gradeBand: Int,
     val tick: String,
@@ -43,6 +44,11 @@ data class Ascent(
     val routePitches: Int? = null,
     /** The climber's rating of the route, one of [Quality.LABELS] (`crap` … `megaclassic`); null when not rated. */
     val quality: String? = null,
+    /**
+     * Where the route's grade sits on theCrag's internal scale, which is common to all grade systems
+     * (FR 7a is 272 to 286, AU 27 is 326 to 338; this is the middle). Lets grades be compared; null when unknown.
+     */
+    val gradeScore: Int? = null,
 ) {
     val pitchNumbers: List<Int> get() = pitches.map { it.number }
 }
@@ -82,6 +88,8 @@ data class TickRequest(
     val routePitches: Int? = null,
     /** The climber's rating of the route for `quality`, one of [Quality.LABELS]; null for none. */
     val quality: String? = null,
+    /** The route's grade on theCrag's internal scale, see [Ascent.gradeScore]. */
+    val gradeScore: Int? = null,
 )
 
 /**
@@ -186,12 +194,17 @@ object AscentParser {
         val id = o.long("id") ?: o.long("ascentID") ?: return null
         val route = o.obj("route") ?: o.obj("node")
         val tick = o.obj("tick")
-        val gradeField = o["grade"]
-        val grade = when (gradeField) {
-            is JsonPrimitive -> o.string("grade")
-            is JsonObject -> gradeField.string("grade") ?: gradeField.string("label")
-            else -> null
-        } ?: route?.string("grade")
+        // A top-level grade is the climber's own when it comes with its system (then `gradeBand` beside it is that
+        // grade's band too); a plain ascent has neither. The row shows the route's grade, so that is read from the
+        // route: as `grade`, or out of its `gradeAtom` (the stubs seen so far are of ungraded routes and carry only that).
+        val own = o.containsKey("gradeSystem")
+        val atom = route?.obj("gradeAtom")
+        val grade = route?.string("gradeInContext") ?: route?.string("grade") ?: atom?.string("gradeInContext") ?: atom?.string("grade")
+            ?: if (own) null else when (val g = o["grade"]) {
+                is JsonPrimitive -> o.string("grade")
+                is JsonObject -> g.string("grade") ?: g.string("label")
+                else -> null
+            }
         val date = o.string("date") ?: o.string("logDate")
             ?: o.long("epoch")?.let { Instant.ofEpochSecond(it).atZone(ZoneOffset.UTC).toLocalDate().toString() }
         val crag = route?.array("ancestors")?.lastOrNull()?.let { it as? JsonObject }?.string("name")
@@ -201,7 +214,8 @@ object AscentParser {
             routeId = route?.long("id") ?: o.long("node") ?: o.long("nodeID") ?: o.long("route"),
             routeName = route?.string("name") ?: o.string("label") ?: o.string("name") ?: o.string("nodeName") ?: "?",
             grade = grade,
-            gradeBand = o.int("gradeBand") ?: route?.int("gradeBand") ?: 0,
+            gradeBand = route?.int("gradeBand") ?: atom?.int("gradeBand") ?: (if (own) null else o.int("gradeBand")) ?: 0,
+            gradeScore = gradeScore(route),
             tick = tick?.string("label") ?: o.string("tick") ?: o.string("tickType") ?: "tick",
             tickName = tick?.string("name") ?: TickTypes.name(tick?.string("label") ?: o.string("tick") ?: "tick"),
             gearStyle = o.string("climbedGearStyle") ?: o.string("gearStyle"),
@@ -214,9 +228,18 @@ object AscentParser {
             routePitches = route?.int("pitches") ?: route?.int("numberPitches"),
             // Not seen in a reply yet: read as the label create takes, or as a `{label, name}` object like `tick`.
             quality = Quality.parse(o.obj("quality")?.let { it.string("label") ?: it.string("name") } ?: (o["quality"] as? JsonPrimitive)?.content),
-            // A top-level grade is the climber's own only when it comes with its system; a plain ascent has no `gradeSystem`.
-            proposedGrade = if (o.containsKey("gradeSystem")) listOfNotNull(o.string("grade"), o.string("altGrade")).joinToString(" ").ifBlank { null } else null,
+            proposedGrade = if (own) listOfNotNull(o.string("grade"), o.string("altGrade")).joinToString(" ").ifBlank { null } else null,
         )
+    }
+
+    /**
+     * The middle of the route's range on the internal grade scale: `gradeAtom.internal` (`[326,338]`), which a
+     * route listing also gives as `rawGrade`; a single `gradeScore` is taken as it is.
+     */
+    private fun gradeScore(route: JsonObject?): Int? {
+        val range = (route?.obj("gradeAtom")?.array("internal") ?: route?.array("rawGrade"))
+            ?.mapNotNull { (it as? JsonPrimitive)?.content?.toDoubleOrNull() }.orEmpty()
+        return if (range.isEmpty()) route?.int("gradeScore") else Math.round(range.sum() / range.size).toInt()
     }
 
     /**
@@ -287,7 +310,8 @@ object TickTypes {
         "dog" to "Hang dog", "allfreewithrest" to "All free with rest", "groundupredpoint" to "Ground up redpoint",
         "leadsolo" to "Lead solo", "working" to "Working", "attempt" to "Attempt", "retreat" to "Retreat", "tick" to "Tick",
         "send" to "Send", "repeat" to "Repeat", "dab" to "Dab", "clean" to "Clean", "ropedsolo" to "Roped solo", "aidsolo" to "Aid solo",
-        "secondclean" to "Second clean", "secondrest" to "Second with rest", "toproperest" to "Top rope with rest", "ghost" to "Ghost",
+        "secondclean" to "Second clean", "topropeonsight" to "Top rope onsight", "topropeflash" to "Top rope flash",
+        "topropeclean" to "Top rope clean", "secondrest" to "Second with rest", "toproperest" to "Top rope with rest", "ghost" to "Ghost",
         "firstascent" to "First ascent", "firstfreeascent" to "First free ascent", "hit" to "Hit", "target" to "Target", "mark" to "Mark",
     )
 
@@ -301,7 +325,7 @@ object TickTypes {
     val SENDS = setOf(
         "onsight", "flash", "redpoint", "pinkpoint", "greenpoint", "greenpointonsight", "greenpointflash",
         "groundupredpoint", "leadsolo", "ropedsolo", "aidsolo", "clean", "secondclean", "send", "repeat", "tick",
-        "firstascent", "firstfreeascent",
+        "topropeonsight", "topropeflash", "topropeclean", "firstascent", "firstfreeascent",
     )
 
     fun isSend(label: String): Boolean = label.lowercase() in SENDS

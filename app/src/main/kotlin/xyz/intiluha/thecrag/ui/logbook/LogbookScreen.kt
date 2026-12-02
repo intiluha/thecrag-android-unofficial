@@ -16,6 +16,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -23,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -34,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +49,7 @@ import xyz.intiluha.thecrag.R
 import xyz.intiluha.thecrag.TheCragApp
 import xyz.intiluha.thecrag.data.logbook.Ascent
 import xyz.intiluha.thecrag.data.logbook.LogbookCsv
+import xyz.intiluha.thecrag.data.logbook.LogbookFilter
 import xyz.intiluha.thecrag.data.logbook.Pitches
 import xyz.intiluha.thecrag.data.logbook.Quality
 import xyz.intiluha.thecrag.data.logbook.TickRequest
@@ -108,7 +112,12 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
             TickSheet(route, graph.logbook, pending = p, onDismiss = { editingPending = null }) { msg -> editingPending = null; vm.message.value = msg }
         }
     }
-    val sorted = ascents.sortedWith(compareByDescending<Ascent> { it.date ?: "" }.thenByDescending { it.id })
+    var filter by rememberSaveable(stateSaver = LogbookFilterSaver) { mutableStateOf(LogbookFilter()) }
+    // The chips stay folded away under the top bar's filter icon until asked for.
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    val sorted = remember(ascents, filter) {
+        ascents.filter(filter::matches).sortedWith(compareByDescending<Ascent> { it.date ?: "" }.thenByDescending { it.id })
+    }
 
     Scaffold(
         topBar = {
@@ -117,6 +126,12 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
                 actions = {
                     if (account != null) IconButton(onClick = vm::sync, enabled = !busy) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh_logbook)) }
                     if (ascents.isNotEmpty()) {
+                        IconButton(onClick = { showFilters = !showFilters }) {
+                            Icon(
+                                Icons.Default.FilterList, stringResource(R.string.filters),
+                                tint = if (filter.active) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                            )
+                        }
                         IconButton(onClick = { exportCsv.launch(LogbookCsv.fileName(LocalDate.now().toString())) }) {
                             Icon(Icons.Default.Download, stringResource(R.string.export_csv))
                         }
@@ -136,6 +151,19 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
                 }
                 return@Column
             }
+            if (ascents.isNotEmpty()) {
+                if (showFilters) LogbookFilterBar(ascents, filter, { filter = it })
+                // Shown with the chips folded too, so a narrowed list never passes for the whole logbook.
+                if (filter.active) {
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.filter_count, sorted.size, ascents.size), Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
+                        TextButton(onClick = { filter = LogbookFilter(); showFilters = false }) { Text(stringResource(R.string.filter_clear)) }
+                    }
+                }
+            }
             // Pulling down sends what waits in the outbox, then refreshes the list.
             PullToRefreshBox(isRefreshing = busy, onRefresh = vm::sync, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize()) {
@@ -144,7 +172,12 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
                         items(outbox, key = { "p${it.createdAt}" }) { p -> PendingRow(p, onClick = { onOpenRoute(p.routeId) }, onLongClick = { selectedPending = p }) }
                     }
                     if (sorted.isEmpty()) {
-                        item { Text("No ascents on this device yet. Refresh to download your logbook.", Modifier.padding(16.dp)) }
+                        item {
+                            Text(
+                                if (ascents.isEmpty()) "No ascents on this device yet. Refresh to download your logbook." else stringResource(R.string.filter_no_match),
+                                Modifier.padding(16.dp),
+                            )
+                        }
                     }
                     items(sorted, key = { "a${it.id}" }) { a -> AscentRow(a, onClick = { a.routeId?.let(onOpenRoute) }, onLongClick = { selected = a }) }
                 }
@@ -169,6 +202,7 @@ fun AscentRow(a: Ascent, onClick: () -> Unit, onLongClick: (() -> Unit)? = null)
             Text(
                 listOfNotNull(
                     a.tickName, Pitches.label(a.pitchNumbers, a.routePitches), a.quality?.let(Quality::display),
+                    a.proposedGrade?.takeIf { it != a.grade }?.let { stringResource(R.string.my_grade, it) },
                     a.attempts?.let { pluralStringResource(R.plurals.attempt_count, it, it) }, a.date, a.cragName,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,

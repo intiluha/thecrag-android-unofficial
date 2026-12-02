@@ -147,7 +147,8 @@ class LogbookRepository(
                 if (old.id != editOf) old else old.copy(
                     tick = req.tick, tickName = TickTypes.name(req.tick), gearStyle = req.gearStyle, date = req.date,
                     comment = req.comment.trim().ifBlank { null }, attempts = req.attempts, partners = req.partners.trim().ifBlank { null },
-                    proposedGrade = proposed, grade = proposed ?: req.grade,
+                    proposedGrade = proposed, grade = req.grade ?: old.grade, gradeBand = if (req.grade != null) req.gradeBand else old.gradeBand,
+                    gradeScore = req.gradeScore ?: old.gradeScore,
                     pitches = pitchTicks(req, old), routePitches = req.routePitches ?: old.routePitches, quality = req.quality,
                 )
             }
@@ -157,9 +158,10 @@ class LogbookRepository(
         val res = api.createAscent(body(req))
         val id = res.obj("ok")?.long("ascentID") ?: res.obj("data")?.long("id") ?: res.obj("data")?.long("ascentID") ?: clock()
         // An echoed `data` may spell the pitches in a way the parser does not read; what was sent is what the ascent has.
+        // It has no route in it either, so the route's grade comes from the request.
         val ascent = res.obj("data")?.let(AscentParser::parse)?.let {
             it.copy(
-                id = id, pitches = it.pitches.ifEmpty { pitchTicks(req, null) }, routePitches = req.routePitches ?: it.routePitches,
+                id = id, grade = req.grade, gradeBand = req.gradeBand, gradeScore = req.gradeScore, pitches = it.pitches.ifEmpty { pitchTicks(req, null) }, routePitches = req.routePitches ?: it.routePitches,
                 quality = it.quality ?: req.quality,
             )
         } ?: Ascent(
@@ -167,6 +169,7 @@ class LogbookRepository(
             tick = req.tick, tickName = TickTypes.name(req.tick), gearStyle = req.gearStyle, date = req.date,
             comment = req.comment.ifBlank { null }, cragName = req.cragName, attempts = req.attempts, partners = req.partners.ifBlank { null },
             pitches = pitchTicks(req, null), routePitches = req.routePitches, quality = req.quality,
+            proposedGrade = req.proposedGrade?.trim()?.ifBlank { null }, gradeScore = req.gradeScore,
         )
         _ascents.value = listOf(ascent) + _ascents.value.filterNot { it.id == ascent.id }
         save(logbookFile, Ascent.serializer(), _ascents.value)

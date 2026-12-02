@@ -80,14 +80,14 @@ data class TickGlyph(val icon: ImageVector, val color: Color?, val led: Boolean 
             base(tick).copy(led = gearStyle?.lowercase() !in NOT_LED)
 
         private fun base(tick: String): TickGlyph = when (tick.lowercase()) {
-            "onsight" -> TickGlyph(Icons.Default.Visibility, ONSIGHT)
-            "flash" -> TickGlyph(Icons.Default.Bolt, FLASH)
+            "onsight", "topropeonsight" -> TickGlyph(Icons.Default.Visibility, ONSIGHT)
+            "flash", "topropeflash" -> TickGlyph(Icons.Default.Bolt, FLASH)
             "redpoint", "groundupredpoint" -> TickGlyph(Icons.Default.FiberManualRecord, REDPOINT)
             "pinkpoint" -> TickGlyph(Icons.Default.FiberManualRecord, PINKPOINT)
             "greenpoint" -> TickGlyph(Icons.Default.Eco, GREENPOINT)
             "greenpointonsight" -> TickGlyph(Icons.Default.Visibility, GREENPOINT)
             "greenpointflash" -> TickGlyph(Icons.Default.Bolt, GREENPOINT)
-            "clean", "secondclean", "tick", "send" -> TickGlyph(Icons.Default.Check, CLEAN)
+            "clean", "secondclean", "topropeclean", "tick", "send" -> TickGlyph(Icons.Default.Check, CLEAN)
             "repeat" -> TickGlyph(Icons.Default.Repeat, REPEAT)
             "leadsolo", "ropedsolo", "aidsolo" -> TickGlyph(Icons.Default.Person, SOLO)
             "firstascent", "firstfreeascent" -> TickGlyph(Icons.Default.Star, FIRST)

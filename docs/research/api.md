@@ -226,6 +226,18 @@ Not available anonymously: `/api/index/summary|detail` (bulk sync), `/api/facet/
   "submittor":accountId, …}}` and any of the route fields; the app sends only `bolts` ("cannot be
   zero") and `heightText` (metres by default, `100ft` for feet, commas between pitches).
   `/api/route/update/validate` checks an update without writing it (WADL).
+- **Grades of a logbook entry (2026-12-02; read off the samples, the graded case not seen live).**
+  An ascent the climber graded carries their grade at the top level: `grade`, `gradeSystem`,
+  `gradeAtom{grade, gradeBand, internal:[272,286]}`, `gradeBand` and `gradeScore` are all of that
+  grade, not of the route (`ascent_id_reply.json`: top-level band 3 beside a route of band 0). The
+  route's own grade is in the `route` stub. The only stubs sampled are of an ungraded route and hold
+  `gradeBand: 0` and `gradeAtom{gradeBand: 0, type: "grade"}`, no `grade` key. *Inferred:* a graded
+  route's stub has the `gradeAtom` a route listing gives (`context, grade, gradeInContext, gradeBand,
+  internal:[lo,hi]`), maybe `grade` beside it. `internal` (`rawGrade` in a route listing) is the
+  grade's range on one scale shared by all grade systems (FR 7a 272 to 286, AU 23 scores 276, AU 27
+  326 to 338), which is what the logbook's "this grade and harder" filter compares. The app shows the
+  route's grade and band, reads the score from `gradeAtom.internal`, and keeps the climber's grade
+  apart (`my grade 7a` in the row).
 - **Edit rights (checked live 2026-11-29 from a logged-in browser session).** They are per crag
   (karma against a threshold that rises with the crag's level, or a granted Editor role; help
   article "User permissions"), and no read states them: `show=karma` on a node adds nothing,

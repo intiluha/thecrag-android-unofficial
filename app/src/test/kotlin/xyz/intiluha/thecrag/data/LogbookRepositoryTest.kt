@@ -237,9 +237,25 @@ class LogbookRepositoryTest {
     fun ascentReadBackCarriesAttemptsAndProposedGrade() {
         val a = AscentParser.parse(json.parseToJsonElement(sample("ascent_id_reply.json")).jsonObject["data"]!!.jsonObject)!!
         assertEquals(3, a.attempts)
-        assertEquals("7a", a.grade)
+        // The 7a is the climber's; the route itself is ungraded, and it is the route's grade and band a row shows.
+        assertEquals(null, a.grade)
+        assertEquals(0, a.gradeBand)
         assertEquals("7a", a.proposedGrade)
         assertEquals("redpoint", a.tick)
+    }
+
+    @Test
+    fun theRoutesGradeWinsOverTheClimbersOwn() {
+        val a = AscentParser.parse(
+            json.parseToJsonElement(
+                """{"id":1,"tick":{"label":"redpoint"},"grade":"7a","gradeSystem":"FR","gradeBand":3,"gradeScore":279,
+                    "route":{"id":5,"name":"R","gradeBand":4,"gradeAtom":{"context":"AU","grade":"27","gradeBand":4,"gradeInContext":"27","internal":[326,338],"type":"grade"}}}""",
+            ).jsonObject,
+        )!!
+        assertEquals("27", a.grade)
+        assertEquals(4, a.gradeBand)
+        assertEquals(332, a.gradeScore)
+        assertEquals("7a", a.proposedGrade)
     }
 
     @Test

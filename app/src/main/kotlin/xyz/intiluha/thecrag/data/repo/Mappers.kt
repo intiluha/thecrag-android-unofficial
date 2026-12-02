@@ -1,5 +1,7 @@
 package xyz.intiluha.thecrag.data.repo
 
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import xyz.intiluha.thecrag.data.remote.dto.BetaDto
 import xyz.intiluha.thecrag.data.remote.dto.NodeDto
 import xyz.intiluha.thecrag.data.remote.dto.asMeasure
@@ -77,6 +79,8 @@ fun NodeDto.toRouteDetail() = RouteDetail(
     gradeContext = context,
     gradeStyle = gradeStyle,
     gradeBand = gradeBand ?: 0,
+    gradeScore = (rawGrade as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content?.toDoubleOrNull() }
+        ?.takeIf { it.isNotEmpty() }?.let { Math.round(it.sum() / it.size).toInt() },
     style = style,
     styleStub = styleStub,
     stars = stars ?: 0,
