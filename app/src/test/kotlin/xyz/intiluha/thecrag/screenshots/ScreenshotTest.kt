@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -33,6 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import xyz.intiluha.thecrag.TheCragApp
 import xyz.intiluha.thecrag.domain.WORLD_ID
+import xyz.intiluha.thecrag.ui.account.AccountScreen
 import xyz.intiluha.thecrag.ui.browse.AreaScreen
 import xyz.intiluha.thecrag.ui.favourites.FavouritesScreen
 import xyz.intiluha.thecrag.ui.logbook.LogbookScreen
@@ -137,6 +139,15 @@ class ScreenshotTest {
         compose.onNodeWithText("Unclimbed").performClick()
         settle("Unclimbed")
         save("unclimbed")
+        compose.onNodeWithText("All").performClick()
+        compose.onNodeWithContentDescription("Filter by grade").performClick()
+        compose.onNodeWithText("From").performClick()
+        // The crag is graded in Australian grades; the range is set in French ones, the preferred scheme.
+        compose.onNodeWithText("7a and harder").performClick()
+        compose.onNodeWithText("Up to").performClick()
+        compose.onNodeWithText("up to 7b+").performClick()
+        settle("Unclimbed")
+        save("area-grades")
     }
 
     @Test
@@ -153,17 +164,26 @@ class ScreenshotTest {
         save("logbook")
     }
 
-    /** The logbook narrowed down: clean ascents of routes graded 21 or harder. */
+    /** The logbook narrowed down: clean ascents of routes graded 6c or harder, which its Australian grades are converted to. */
     @Test
     fun logbookFiltered() {
         show { LogbookScreen({}, {}) }
         settle("Orestes")
         compose.onNodeWithContentDescription("Filters").performClick()
         compose.onNodeWithText("Sends").performClick()
-        compose.onNodeWithText("Grade").performClick()
-        compose.onNodeWithText("21 and harder").performClick()
+        compose.onNodeWithText("From").performClick()
+        compose.onNodeWithText("6c and harder").performScrollTo().performClick()
         settle("5 of 13 ascents")
         save("logbook-filtered")
+    }
+
+    /** The Account page, for the preferred grading scheme at its end. */
+    @Test
+    fun account() {
+        show { AccountScreen({}) }
+        settle("Preferred grading scheme")
+        compose.onNodeWithText("French").performScrollTo()
+        save("account")
     }
 
     @Test

@@ -32,6 +32,9 @@ phone and never your password. Nothing is collected or sent anywhere else.
 - **Logbook**: log in with your theCrag account, see your ascents, tick routes (also offline;
   ticks are sent when the network is back), export the logbook as CSV. On a crag page you can
   switch the route list between *All* and *Unclimbed*.
+- **Grade filter**: narrow a crag's route list or the logbook to a grade range. The range is set
+  in the grading scheme you prefer (chosen on the Account page, French to start with); routes
+  graded in another scheme are converted the way theCrag converts them.
 - **Offline**: star a crag and it is downloaded with its routes and topos, then served from the
   phone without network. Everything you opened stays cached as well.
 - Needs a theCrag account: since November 2026 the website answers its browsing endpoints only

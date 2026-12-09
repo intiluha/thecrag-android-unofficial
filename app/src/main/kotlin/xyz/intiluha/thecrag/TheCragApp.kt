@@ -26,6 +26,7 @@ import xyz.intiluha.thecrag.data.repo.MapRepository
 import xyz.intiluha.thecrag.data.repo.NodeRepository
 import xyz.intiluha.thecrag.data.repo.RecentStore
 import xyz.intiluha.thecrag.data.repo.RouteFactsEditor
+import xyz.intiluha.thecrag.data.repo.Settings
 import xyz.intiluha.thecrag.data.repo.TopoRepository
 import java.io.File
 
@@ -50,6 +51,7 @@ class AppGraph(app: Application) {
     val topos = TopoRepository(api)
     val map = MapRepository(api, ApiFactory.json)
     val recents = RecentStore(store, ApiFactory.json)
+    val settings = Settings(store)
     // Stage 3: starred areas, pinned in the offline store and served by OfflineInterceptor.
     val favourites = FavouritesRepository(offline, FavouriteDownloader(okHttp, offline, ApiFactory.json))
     // Network state for the Offline bar, and which nodes the device can open without one.

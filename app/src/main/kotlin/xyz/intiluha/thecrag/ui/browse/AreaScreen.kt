@@ -49,6 +49,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,7 +84,13 @@ import xyz.intiluha.thecrag.domain.RouteSummary
 import xyz.intiluha.thecrag.domain.Topo
 import xyz.intiluha.thecrag.domain.WORLD_ID
 import xyz.intiluha.thecrag.ui.common.Attribution
+import xyz.intiluha.thecrag.domain.GradeRange
 import xyz.intiluha.thecrag.ui.common.Breadcrumbs
+import xyz.intiluha.thecrag.domain.GradeSystem
+import xyz.intiluha.thecrag.ui.common.GradeRangeChips
+import xyz.intiluha.thecrag.ui.common.GradeRangeSaver
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.LocalContentColor
 import xyz.intiluha.thecrag.ui.common.GradeChip
 import xyz.intiluha.thecrag.ui.common.OverflowMenu
 import xyz.intiluha.thecrag.ui.common.SectionHeader
@@ -125,6 +133,8 @@ fun AreaScreen(
     val ascentsByRoute = remember(ascents) { LogbookRepository.ascentsByRoute(ascents) }
     // A view of the list, not a setting: nothing stored, survives rotation only.
     var unclimbedOnly by rememberSaveable { mutableStateOf(false) }
+    var grades by rememberSaveable(stateSaver = GradeRangeSaver) { mutableStateOf(GradeRange()) }
+    val gradeSystem by graph.settings.gradeSystem.collectAsState()
     val area = (state as? UiState.Ready)?.value
     // The routes' pitch counts tell a first-pitch-only send from one of the whole route.
     val sentIds = remember(ascents, area) {
@@ -178,7 +188,7 @@ fun AreaScreen(
             StateBox(state, onRetry = vm::reload, onLogin = onAccount) { a ->
                 AreaBody(
                     a, topos, if (a.id == WORLD_ID) recents else emptyList(), onOpenArea, onOpenRoute,
-                    if (ascents.isEmpty()) null else sentIds, ascentsByRoute, unclimbedOnly, { unclimbedOnly = it }, available, Modifier,
+                    if (ascents.isEmpty()) null else sentIds, ascentsByRoute, unclimbedOnly, { unclimbedOnly = it }, gradeSystem, grades, { grades = it }, available, Modifier,
                 )
             }
         }
@@ -219,6 +229,9 @@ private fun AreaBody(
     ascentsByRoute: Map<Long, List<Ascent>>,
     unclimbedOnly: Boolean,
     onUnclimbedOnly: (Boolean) -> Unit,
+    gradeSystem: GradeSystem,
+    grades: GradeRange,
+    onGrades: (GradeRange) -> Unit,
     /** Nodes the device can open while offline; null when online or not yet known, which dims nothing. */
     available: Set<Long>?,
     modifier: Modifier,
@@ -284,10 +297,16 @@ private fun AreaBody(
             items(area.subAreas, key = { "a${it.id}" }) { a -> Dimmed(available, a.id) { AreaRow(a) { onOpenArea(a.id) } } }
         }
         if (area.routes.isNotEmpty()) {
-            val shown = if (unclimbedOnly && sentIds != null) area.routes.filter { it.id !in sentIds } else area.routes
-            item { RoutesHeader(sentIds != null, unclimbedOnly, onUnclimbedOnly) }
+            val unclimbed = if (unclimbedOnly && sentIds != null) area.routes.filter { it.id !in sentIds } else area.routes
+            val shown = unclimbed.filter { grades.matches(it.gradeScore) }
+            item { RoutesHeader(sentIds != null, unclimbedOnly, onUnclimbedOnly, area.routes, shown.size, gradeSystem, grades, onGrades) }
             if (shown.isEmpty()) {
-                item { Text(stringResource(R.string.all_climbed), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
+                item {
+                    Text(
+                        stringResource(if (unclimbed.isEmpty()) R.string.all_climbed else R.string.no_route_in_grades),
+                        Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
             items(shown, key = { "r${it.id}" }) { r -> Dimmed(available, r.id) { RouteRow(r, ascentsByRoute[r.id].orEmpty()) { onOpenRoute(r.id) } } }
         }
@@ -326,18 +345,36 @@ private fun Dimmed(available: Set<Long>?, id: Long, content: @Composable () -> U
 
 /**
  * "Routes" with, once a logbook is loaded, a two-way view of the list: all routes, or only
- * those without a clean ascent. A view, not a setting: nothing is stored.
+ * those without a clean ascent. The filter icon beside the title unfolds a grade range for the list:
+ * a lowest and a highest grade in the climber's preferred grade [system], chosen among the grades [routes] span
+ * once converted to it. While a range is set, a line says
+ * how many routes are [shown] and offers to clear it, which folds the range away again.
+ * Views, not settings: nothing is stored.
  */
 @Composable
-private fun RoutesHeader(hasLogbook: Boolean, unclimbedOnly: Boolean, onUnclimbedOnly: (Boolean) -> Unit) {
+private fun RoutesHeader(
+    hasLogbook: Boolean, unclimbedOnly: Boolean, onUnclimbedOnly: (Boolean) -> Unit,
+    routes: List<RouteSummary>, shown: Int, system: GradeSystem, grades: GradeRange, onGrades: (GradeRange) -> Unit,
+) {
+    val steps = remember(routes, system) { system.spanning(routes.mapNotNull { it.gradeScore }) }
+    var open by rememberSaveable { mutableStateOf(false) }
     Column {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Routes",
                 Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
+            if (steps.isNotEmpty() || grades.active) {
+                IconButton(onClick = { open = !open }, Modifier.padding(top = 8.dp)) {
+                    Icon(
+                        Icons.Default.FilterList, stringResource(R.string.filter_by_grade),
+                        tint = if (grades.active) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                    )
+                }
+            }
+            Spacer(Modifier.weight(1f))
             if (hasLogbook) {
                 SingleChoiceSegmentedButtonRow(Modifier.padding(end = 16.dp, top = 8.dp)) {
                     SegmentedButton(
@@ -351,6 +388,21 @@ private fun RoutesHeader(hasLogbook: Boolean, unclimbedOnly: Boolean, onUnclimbe
                         shape = SegmentedButtonDefaults.itemShape(1, 2),
                     ) { Text(stringResource(R.string.view_unclimbed)) }
                 }
+            }
+        }
+        if (open) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GradeRangeChips(steps, grades, onGrades)
+            }
+        }
+        // Shown with the chips folded too, so a narrowed list never passes for the whole crag.
+        if (grades.active) {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.route_count, shown, routes.size), Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                )
+                TextButton(onClick = { onGrades(GradeRange()); open = false }) { Text(stringResource(R.string.filter_clear)) }
             }
         }
         HorizontalDivider()

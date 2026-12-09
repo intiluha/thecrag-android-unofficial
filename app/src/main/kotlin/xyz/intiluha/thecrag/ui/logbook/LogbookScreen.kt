@@ -115,6 +115,7 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
     var filter by rememberSaveable(stateSaver = LogbookFilterSaver) { mutableStateOf(LogbookFilter()) }
     // The chips stay folded away under the top bar's filter icon until asked for.
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    val gradeSystem by graph.settings.gradeSystem.collectAsState()
     val sorted = remember(ascents, filter) {
         ascents.filter(filter::matches).sortedWith(compareByDescending<Ascent> { it.date ?: "" }.thenByDescending { it.id })
     }
@@ -152,7 +153,7 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
                 return@Column
             }
             if (ascents.isNotEmpty()) {
-                if (showFilters) LogbookFilterBar(ascents, filter, { filter = it })
+                if (showFilters) LogbookFilterBar(ascents, gradeSystem, filter, { filter = it })
                 // Shown with the chips folded too, so a narrowed list never passes for the whole logbook.
                 if (filter.active) {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {

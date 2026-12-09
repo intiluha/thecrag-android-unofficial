@@ -57,9 +57,16 @@
     <string name="all_climbed">Every route here is climbed.</string>
     <string name="pending">pending</string>
     <string name="pending_edit">edit pending</string>
+    <string name="grade_system">Preferred grading scheme</string>
+    <string name="grade_system_blurb">The grade filters of route lists and of the logbook are set in this scheme. Routes graded in another one are converted, as theCrag converts them.</string>
+    <string name="filter_by_grade">Filter by grade</string>
+    <string name="grade_from">From</string>
+    <string name="grade_to">Up to</string>
+    <string name="filter_grade_to">up to %1$s</string>
+    <string name="route_count">%1$d of %2$d routes</string>
+    <string name="no_route_in_grades">No route in this grade range.</string>
     <string name="filters">Filters</string>
     <string name="filter_sends">Sends</string>
-    <string name="filter_grade">Grade</string>
     <string name="filter_grade_from">%1$s and harder</string>
     <string name="filter_any_grade">Any grade</string>
     <string name="filter_style">Style</string>

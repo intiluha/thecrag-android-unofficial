@@ -35,6 +35,10 @@ fun NodeDto.toAreaSummary() = AreaSummary(
     hasTopo = (hasTopo ?: 0) != 0,
 )
 
+/** The middle of `rawGrade`, the grade's range on theCrag's internal scale (`[326,338]`); null when ungraded. */
+fun NodeDto.gradeScore(): Int? = (rawGrade as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content?.toDoubleOrNull() }
+    ?.takeIf { it.isNotEmpty() }?.let { Math.round(it.sum() / it.size).toInt() }
+
 fun NodeDto.toRouteSummary() = RouteSummary(
     id = id,
     name = name,
@@ -47,6 +51,7 @@ fun NodeDto.toRouteSummary() = RouteSummary(
     bolts = bolts,
     pitches = pitches,
     ascentCount = ascentCount ?: 0,
+    gradeScore = gradeScore(),
 )
 
 fun NodeDto.toAreaDetail(subAreas: List<NodeDto>, routes: List<NodeDto>) = AreaDetail(
@@ -79,8 +84,7 @@ fun NodeDto.toRouteDetail() = RouteDetail(
     gradeContext = context,
     gradeStyle = gradeStyle,
     gradeBand = gradeBand ?: 0,
-    gradeScore = (rawGrade as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content?.toDoubleOrNull() }
-        ?.takeIf { it.isNotEmpty() }?.let { Math.round(it.sum() / it.size).toInt() },
+    gradeScore = gradeScore(),
     style = style,
     styleStub = styleStub,
     stars = stars ?: 0,

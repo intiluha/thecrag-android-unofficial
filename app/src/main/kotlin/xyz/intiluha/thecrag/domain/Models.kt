@@ -41,6 +41,8 @@ data class RouteSummary(
     val bolts: Int?,
     val pitches: Int?,
     val ascentCount: Int,
+    /** The grade on theCrag's internal scale, which all grade systems share; null when ungraded. */
+    val gradeScore: Int? = null,
 )
 
 data class AreaDetail(

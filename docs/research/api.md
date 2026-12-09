@@ -238,6 +238,17 @@ Not available anonymously: `/api/index/summary|detail` (bulk sync), `/api/facet/
   326 to 338), which is what the logbook's "this grade and harder" filter compares. The app shows the
   route's grade and band, reads the score from `gradeAtom.internal`, and keeps the climber's grade
   apart (`my grade 7a` in the row).
+- **Grade systems and conversion (2026-12-09, fetched with an anonymous session cookie).**
+  `/api/config/grade/system` lists every grade system: `label` (`FR`, `AU`, `YDS`, `BLDV`, `FB`…), `name`,
+  `abbreviatedName`, `type` (`Free`, `Boulder`, `Aid`…), `scoreable`, and `grade[]` with `label`, `bandLevel` and
+  `score: [middle, low, high]` on the internal scale (FR `7a` `[279,272,286]`, AU `23` `[276,268,283]`). Within a
+  system the ranges follow one another without a gap, so this is the conversion table between systems: a route's
+  `rawGrade` middle falls into exactly one grade of each. Free systems end at 500, boulder ones go to 550, and
+  the two kinds share the scale (FB `7A` is 326 to 338, the same as FR `7c`). An open-ended top grade has
+  `-1` for middle and high (UK `E11`); a grade without `score` cannot be placed (`--`, FR `9c+`).
+  `/api/config/grade/context` gives, per country context, the systems tried when parsing and their display
+  order. The app keeps a copy of the free and boulder systems worth choosing between
+  (`domain/GradeTables.kt`) and sets its grade filters in the one chosen on the Account page.
 - **Grade suggestion against grade override (2026-12-09; from one update the website's tick form sent,
   pasted by the owner; nothing was posted from here).** The ascent's `gradeSystem` + `grade` are an
   *override*: they say the ascent was of something graded differently from the route (a variant), and

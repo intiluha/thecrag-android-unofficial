@@ -1,5 +1,6 @@
 package xyz.intiluha.thecrag.ui.account
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,7 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +49,7 @@ import xyz.intiluha.thecrag.TheCragApp
 import xyz.intiluha.thecrag.data.auth.AuthRepository
 import xyz.intiluha.thecrag.data.logbook.LogbookRepository
 import xyz.intiluha.thecrag.data.remote.SessionRecoveryInterceptor
+import xyz.intiluha.thecrag.domain.GradeSystems
 import xyz.intiluha.thecrag.ui.common.SectionHeader
 import xyz.intiluha.thecrag.ui.common.describe
 import xyz.intiluha.thecrag.ui.common.needsLogin
@@ -107,6 +115,7 @@ fun AccountScreen(onLogbook: () -> Unit) {
     val outbox by graph.logbook.outbox.collectAsState()
     val refreshedAt by graph.logbook.refreshedAt.collectAsState()
     val busy by vm.busy.collectAsState()
+    val gradeSystem by graph.settings.gradeSystem.collectAsState()
     val message by vm.message.collectAsState()
     var user by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -176,6 +185,26 @@ fun AccountScreen(onLogbook: () -> Unit) {
                 }
                 SectionHeader(stringResource(R.string.account))
                 TextButton(onClick = vm::logout, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.logout)) }
+            }
+            SectionHeader(stringResource(R.string.grade_system))
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(stringResource(R.string.grade_system_blurb), style = MaterialTheme.typography.bodyMedium)
+                var choosing by remember { mutableStateOf(false) }
+                Box(Modifier.padding(top = 8.dp)) {
+                    OutlinedButton(onClick = { choosing = true }) {
+                        Text(gradeSystem.name)
+                        Icon(Icons.Default.ArrowDropDown, null)
+                    }
+                    DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
+                        GradeSystems.all.forEach { system ->
+                            DropdownMenuItem(
+                                text = { Text(system.name) },
+                                leadingIcon = { if (system.id == gradeSystem.id) Icon(Icons.Default.Check, null) },
+                                onClick = { graph.settings.setGradeSystem(system.id); choosing = false },
+                            )
+                        }
+                    }
+                }
             }
             message?.let { Text(it, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
         }

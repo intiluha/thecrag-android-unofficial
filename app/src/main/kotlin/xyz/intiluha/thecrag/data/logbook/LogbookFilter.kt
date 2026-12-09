@@ -1,28 +1,28 @@
 package xyz.intiluha.thecrag.data.logbook
 
-/** A grade the logbook can be cut at: its text and where it sits on theCrag's internal scale ([Ascent.gradeScore]). */
-data class GradeStep(val grade: String, val score: Int)
+import xyz.intiluha.thecrag.domain.GradeRange
+import xyz.intiluha.thecrag.domain.GradeSystems
 
 /**
  * What the logbook list is narrowed to. Every part left at its default lets everything through, and the
- * parts combine with "and". The choices offered for each part come from the logbook itself
- * ([grades], [styles], [ticks]), so they are always in the grade systems and styles the climber uses.
+ * parts combine with "and". The styles and tick types offered come from the logbook itself ([styles], [ticks]);
+ * the grades are those of the climber's preferred grade system that the logbook's routes span ([scores]).
  */
 data class LogbookFilter(
     /** Only clean ascents of the whole route: what the route lists count as climbed. */
     val sendsOnly: Boolean = false,
-    /** Only routes graded this or harder. An ascent whose route has no known grade score is left out. */
-    val minGrade: GradeStep? = null,
+    /** Only routes graded within this range. An ascent whose route has no known grade is left out once an end is set. */
+    val grades: GradeRange = GradeRange(),
     /** Gear styles climbed in, as [TickTypes.apiGearStyle] spells them; empty for any. */
     val styles: Set<String> = emptySet(),
     /** Tick labels, lower case; empty for any. */
     val ticks: Set<String> = emptySet(),
 ) {
-    val active: Boolean get() = sendsOnly || minGrade != null || styles.isNotEmpty() || ticks.isNotEmpty()
+    val active: Boolean get() = sendsOnly || grades.active || styles.isNotEmpty() || ticks.isNotEmpty()
 
     fun matches(a: Ascent): Boolean =
         (!sendsOnly || isSend(a)) &&
-            (minGrade == null || (a.gradeScore ?: Int.MIN_VALUE) >= minGrade.score) &&
+            grades.matches(score(a)) &&
             (styles.isEmpty() || style(a) in styles) &&
             (ticks.isEmpty() || a.tick.lowercase() in ticks)
 
@@ -42,11 +42,14 @@ data class LogbookFilter(
         /** `top-rope` as `Top rope`. */
         fun styleName(style: String): String = style.replace('-', ' ').replaceFirstChar { it.uppercase() }
 
-        /** The grades in the logbook that have a score, hardest first. */
-        fun grades(ascents: List<Ascent>): List<GradeStep> =
-            ascents.mapNotNull { a -> a.grade?.let { g -> a.gradeScore?.let { GradeStep(g, it) } } }
-                .groupBy { it.grade }.map { (grade, steps) -> GradeStep(grade, steps.minOf { it.score }) }
-                .sortedWith(compareByDescending<GradeStep> { it.score }.thenBy { it.grade })
+        /**
+         * Where the ascent's route sits on the internal grade scale: the score theCrag sent, or, for an entry
+         * that came with the grade's text only, the place of that text in theCrag's grade tables.
+         */
+        fun score(a: Ascent): Int? = a.gradeScore ?: GradeSystems.score(a.grade)
+
+        /** The scores of the logbook's graded routes: what the grade filter's ends are cut to. */
+        fun scores(ascents: List<Ascent>): List<Int> = ascents.mapNotNull(::score)
 
         /** The gear styles in the logbook, the most used first. */
         fun styles(ascents: List<Ascent>): List<String> =
