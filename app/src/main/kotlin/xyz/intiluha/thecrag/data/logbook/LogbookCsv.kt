@@ -8,7 +8,7 @@ package xyz.intiluha.thecrag.data.logbook
  * empty for an ascent without pitch details, i.e. of the whole route. `quality`
  * is the climber's rating as theCrag labels it (`crap` … `megaclassic`), empty
  * when the ascent has none. `grade` is the route's; `my_grade` is the one the climber
- * proposed with the ascent, when there is one.
+ * suggested with the ascent (or, failing that, the ascent's grade override), when there is one.
  */
 object LogbookCsv {
     val HEADER = listOf("date", "route", "grade", "tick", "tick_name", "gear_style", "crag", "comment", "climbed_with", "route_id", "ascent_id", "pitches", "quality", "my_grade")
@@ -19,7 +19,7 @@ object LogbookCsv {
             out.row(
                 listOf(
                     a.date, a.routeName, a.grade, a.tick, a.tickName, a.gearStyle, a.cragName, a.comment, a.partners,
-                    a.routeId?.toString(), a.id.toString(), a.pitchNumbers.sorted().joinToString(" "), a.quality, a.proposedGrade,
+                    a.routeId?.toString(), a.id.toString(), a.pitchNumbers.sorted().joinToString(" "), a.quality, a.myGrade,
                 ),
             )
         }

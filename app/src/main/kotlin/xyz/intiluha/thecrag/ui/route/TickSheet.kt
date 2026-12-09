@@ -78,7 +78,7 @@ fun TickSheet(
     route: RouteDetail, logbook: LogbookRepository, existing: Ascent? = null, pending: TickRequest? = null,
     onDismiss: () -> Unit, onDone: (String) -> Unit,
 ) {
-    val initial = existing?.let { Prefill(it.gearStyle, it.tick, it.date, it.comment, it.attempts, it.proposedGrade, it.partners, it.pitchNumbers, it.quality) }
+    val initial = existing?.let { Prefill(it.gearStyle, it.tick, it.date, it.comment, it.attempts, it.myGrade, it.partners, it.pitchNumbers, it.quality) }
         ?: pending?.let { Prefill(it.gearStyle, it.tick, it.date, it.comment, it.attempts, it.proposedGrade, it.partners, it.pitches, it.quality) }
     val scope = rememberCoroutineScope()
     val styles = remember(route.id) {

@@ -202,7 +202,7 @@ fun AscentRow(a: Ascent, onClick: () -> Unit, onLongClick: (() -> Unit)? = null)
             Text(
                 listOfNotNull(
                     a.tickName, Pitches.label(a.pitchNumbers, a.routePitches), a.quality?.let(Quality::display),
-                    a.proposedGrade?.takeIf { it != a.grade }?.let { stringResource(R.string.my_grade, it) },
+                    a.myGrade?.takeIf { it != a.grade }?.let { stringResource(R.string.my_grade, it) },
                     a.attempts?.let { pluralStringResource(R.plurals.attempt_count, it, it) }, a.date, a.cragName,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,

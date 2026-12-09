@@ -172,9 +172,10 @@ class LogbookRepositoryTest {
         listOf(File("../docs/api-samples/$name"), File("docs/api-samples/$name")).first { it.exists() }.readText()
 
     @Test
-    fun attemptsAndProposedGradeGoThroughTheGradeParser() = runBlocking {
+    fun attemptsAndSuggestedGradeGoThroughTheGradeParser() = runBlocking {
         val server = MockWebServer().apply {
             enqueue(ok(sample("grade_parse_reply.json")))
+            enqueue(ok(ROUTE_GRADE_21))
             enqueue(ok("""{"ok":{"ascentID":"779"}}"""))
             start()
         }
@@ -186,11 +187,86 @@ class LogbookRepositoryTest {
         assertEquals("23", asked["text"]!!.jsonPrimitive.content)
         assertEquals("AU", asked["context"]!!.jsonPrimitive.content)
         assertEquals("Free", asked["style"]!!.jsonPrimitive.content)
+        // The route's own grade is parsed too: the feedback names it beside the suggestion.
+        assertEquals("21", json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["data"]!!.jsonObject["text"]!!.jsonPrimitive.content)
         val data = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["data"]!!.jsonObject
         assertEquals("3", data["numberAttempts"]!!.jsonPrimitive.content)
-        assertEquals("AU", data["gradeSystem"]!!.jsonPrimitive.content)
-        assertEquals("23", data["grade"]!!.jsonPrimitive.content)
-        assertEquals(null, data["altGrade"])
+        // A suggestion, as the website's form sends it; not the ascent's grade override.
+        assertEquals("""[{"gradeSystem":"AU","grade":"21","suggestedGrade":"23"}]""", data["difficultyFeedback"].toString())
+        assertTrue("grade" !in data && "gradeSystem" !in data && "altGrade" !in data)
+        assertEquals("23", repo.ascentsOf(555).single().suggestedGrade)
+        assertEquals(null, repo.ascentsOf(555).single().proposedGrade)
+        assertEquals("21", repo.ascentsOf(555).single().grade)
+        server.shutdown()
+    }
+
+    @Test
+    fun aSuggestionInAnotherGradeSystemIsRefused() = runBlocking {
+        val server = MockWebServer().apply {
+            enqueue(ok("""{"data":{"components":{"7a":{"grade":"7a","sequence":1,"systemLabel":"FR"}}}}"""))
+            enqueue(ok(ROUTE_GRADE_21))
+            start()
+        }
+        val repo = repo(server, Files.createTempDirectory("logbook").toFile())
+        try {
+            repo.tick(req.copy(proposedGrade = "7a", gradeContext = "AU"))
+            fail("expected a rejection")
+        } catch (e: LogbookRepository.GradeSystemMismatch) {
+            assertTrue(e.message!!, e.message!!.contains("7a") && e.message!!.contains("AU"))
+        }
+        assertEquals("nothing is created", 2, server.requestCount)
+        assertTrue(repo.outbox.value.isEmpty())
+        server.shutdown()
+    }
+
+    @Test
+    fun editingAnAscentWithAnOverrideTurnsItIntoASuggestion() = runBlocking {
+        val server = MockWebServer().apply {
+            enqueue(ok("""{"data":[{"id":777,"date":"2026-10-20","tick":{"label":"redpoint","name":"Red point"},"climbedGearStyle":"sport",
+                "grade":"23","gradeSystem":"AU","route":{"id":555,"name":"Kachoong","grade":"21","gradeBand":3}}]}"""))
+            enqueue(ok(sample("grade_parse_reply.json")))
+            enqueue(ok(ROUTE_GRADE_21))
+            enqueue(MockResponse().setResponseCode(202).setBody("""{"data":{"ascent":777}}""").addHeader("Content-Type", "application/json"))
+            start()
+        }
+        val repo = repo(server, Files.createTempDirectory("logbook").toFile())
+        repo.refresh()
+        val old = repo.ascentsOf(555).single()
+        assertEquals("23", old.proposedGrade)
+        assertEquals("the form shows the override as the suggestion", "23", old.myGrade)
+
+        repo.update(777, req.copy(proposedGrade = old.myGrade, gradeContext = "AU", gradeStyle = "Free"))
+        repeat(3) { server.takeRequest() }
+        val data = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["data"]!!.jsonObject
+        assertEquals("""[{"gradeSystem":"AU","grade":"21","suggestedGrade":"23"}]""", data["difficultyFeedback"].toString())
+        listOf("gradeSystem", "grade", "altGradeSystem", "altGrade").forEach { assertEquals(it, "", data[it]!!.jsonPrimitive.content) }
+        val now = repo.ascentsOf(555).single()
+        assertEquals("23", now.suggestedGrade)
+        assertEquals(null, now.proposedGrade)
+        server.shutdown()
+    }
+
+    @Test
+    fun readsTheSuggestionAndDifficultyAndAnEditOfSomethingElseLeavesThemAlone() = runBlocking {
+        val server = MockWebServer().apply {
+            enqueue(ok("""{"data":[{"id":777,"date":"2026-10-20","tick":{"label":"redpoint","name":"Red point"},"climbedGearStyle":"sport",
+                "difficultyFeedback":[{"gradeSystem":"AU","grade":"21","difficulty":"soft","suggestedGrade":"20"}],
+                "route":{"id":555,"name":"Kachoong","grade":"21","gradeBand":3}}]}"""))
+            enqueue(MockResponse().setResponseCode(202).setBody("""{"data":{"ascent":777}}""").addHeader("Content-Type", "application/json"))
+            start()
+        }
+        val repo = repo(server, Files.createTempDirectory("logbook").toFile())
+        repo.refresh()
+        val old = repo.ascentsOf(555).single()
+        assertEquals("20", old.suggestedGrade)
+        assertEquals("soft", old.difficulty)
+        assertEquals(null, old.proposedGrade)
+
+        repo.update(777, req.copy(comment = "new words", proposedGrade = "20", gradeContext = "AU"))
+        server.takeRequest()
+        val data = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["data"]!!.jsonObject
+        assertTrue("difficultyFeedback" !in data && "grade" !in data && "gradeSystem" !in data)
+        assertEquals("no grade was parsed", 2, server.requestCount)
         server.shutdown()
     }
 
@@ -287,9 +363,8 @@ class LogbookRepositoryTest {
         // Clearing: null for comment and grade, "" for attempts; create's own keys are not sent.
         assertEquals(JsonNull, data["comment"])
         assertEquals("", data["numberAttempts"]!!.jsonPrimitive.content)
-        assertEquals(JsonNull, data["grade"])
-        assertEquals(JsonNull, data["gradeSystem"])
-        assertEquals(JsonNull, data["altGrade"])
+        // No override on the ascent and no suggestion made: the grade keys stay out of it.
+        assertTrue("grade" !in data && "gradeSystem" !in data && "altGrade" !in data && "difficultyFeedback" !in data)
         assertTrue("account" !in data && "node" !in data && "version" !in data)
 
         val mine = repo.ascentsOf(555).single()
@@ -520,3 +595,6 @@ class LogbookLiveShapesTest {
         server.shutdown()
     }
 }
+
+/** theCrag's grade parser on the test route's grade, cut down to what the app reads. */
+private const val ROUTE_GRADE_21 = """{"data":{"components":{"21":{"grade":"21","sequence":1,"systemLabel":"AU"}},"context":"AU","grade":"21"}}"""

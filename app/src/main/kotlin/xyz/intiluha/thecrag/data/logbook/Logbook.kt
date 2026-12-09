@@ -31,7 +31,11 @@ data class Ascent(
     val cragName: String?,
     /** `numberAttempts`: tries in the session, when recorded. */
     val attempts: Int? = null,
-    /** The grade the climber proposed, as text (`7a`, or `E1 5b` for a compound grade); null when none. */
+    /**
+     * The ascent's grade override, as text (`7a`, or `E1 5b` for a compound grade); null when none. On theCrag this
+     * says a different thing was climbed than the route as graded (a variant); it is not an opinion on the route's
+     * grade, which is [suggestedGrade]. The app only reads it: until 2026-12 it wrongly wrote suggestions here.
+     */
     val proposedGrade: String? = null,
     /** `with`: partners as the website stores them, one comma-separated string, members as `@login`. */
     val partners: String? = null,
@@ -49,7 +53,13 @@ data class Ascent(
      * (FR 7a is 272 to 286, AU 27 is 326 to 338; this is the middle). Lets grades be compared; null when unknown.
      */
     val gradeScore: Int? = null,
+    /** The grade the climber suggests for the route (`difficultyFeedback[].suggestedGrade`); null when none. */
+    val suggestedGrade: String? = null,
+    /** How hard the route felt for its grade (`difficultyFeedback[].difficulty`: `soft` … `sand`). Kept only to send it back unchanged. */
+    val difficulty: String? = null,
 ) {
+    /** The climber's opinion of the grade to show: the suggestion, or an override from before the two were told apart. */
+    val myGrade: String? get() = suggestedGrade ?: proposedGrade
     val pitchNumbers: List<Int> get() = pitches.map { it.number }
 }
 
@@ -73,7 +83,7 @@ data class TickRequest(
     val error: String? = null,
     /** Optional `numberAttempts`. */
     val attempts: Int? = null,
-    /** Grade the climber proposes, as typed; resolved to `gradeSystem` + `grade` through theCrag's parser when sent. */
+    /** Grade the climber suggests for the route, as typed; resolved through theCrag's parser and sent as `difficultyFeedback` (the field keeps its old name for the outbox files). */
     val proposedGrade: String? = null,
     /** The route's grade context (`AU`, `FR`, …) and style (`Free`, `Boulder`), which disambiguate the typed grade. */
     val gradeContext: String? = null,
@@ -198,6 +208,8 @@ object AscentParser {
         // grade's band too); a plain ascent has neither. The row shows the route's grade, so that is read from the
         // route: as `grade`, or out of its `gradeAtom` (the stubs seen so far are of ungraded routes and carry only that).
         val own = o.containsKey("gradeSystem")
+        // Written by the website as `[{gradeSystem, grade, difficulty, suggestedGrade}]` (seen 2026-12-09); that the listing returns it so is inferred.
+        val feedback = o.array("difficultyFeedback")?.mapNotNull { it as? JsonObject }
         val atom = route?.obj("gradeAtom")
         val grade = route?.string("gradeInContext") ?: route?.string("grade") ?: atom?.string("gradeInContext") ?: atom?.string("grade")
             ?: if (own) null else when (val g = o["grade"]) {
@@ -228,6 +240,8 @@ object AscentParser {
             routePitches = route?.int("pitches") ?: route?.int("numberPitches"),
             // Not seen in a reply yet: read as the label create takes, or as a `{label, name}` object like `tick`.
             quality = Quality.parse(o.obj("quality")?.let { it.string("label") ?: it.string("name") } ?: (o["quality"] as? JsonPrimitive)?.content),
+            suggestedGrade = feedback?.mapNotNull { it.string("suggestedGrade")?.ifBlank { null } }?.joinToString(" ")?.ifBlank { null },
+            difficulty = feedback?.firstNotNullOfOrNull { it.string("difficulty")?.ifBlank { null } },
             proposedGrade = if (own) listOfNotNull(o.string("grade"), o.string("altGrade")).joinToString(" ").ifBlank { null } else null,
         )
     }

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
@@ -147,7 +148,7 @@ class LogbookRepository(
                 if (old.id != editOf) old else old.copy(
                     tick = req.tick, tickName = TickTypes.name(req.tick), gearStyle = req.gearStyle, date = req.date,
                     comment = req.comment.trim().ifBlank { null }, attempts = req.attempts, partners = req.partners.trim().ifBlank { null },
-                    proposedGrade = proposed, grade = req.grade ?: old.grade, gradeBand = if (req.grade != null) req.gradeBand else old.gradeBand,
+                    suggestedGrade = proposed, proposedGrade = null, grade = req.grade ?: old.grade, gradeBand = if (req.grade != null) req.gradeBand else old.gradeBand,
                     gradeScore = req.gradeScore ?: old.gradeScore,
                     pitches = pitchTicks(req, old), routePitches = req.routePitches ?: old.routePitches, quality = req.quality,
                 )
@@ -161,7 +162,8 @@ class LogbookRepository(
         // It has no route in it either, so the route's grade comes from the request.
         val ascent = res.obj("data")?.let(AscentParser::parse)?.let {
             it.copy(
-                id = id, grade = req.grade, gradeBand = req.gradeBand, gradeScore = req.gradeScore, pitches = it.pitches.ifEmpty { pitchTicks(req, null) }, routePitches = req.routePitches ?: it.routePitches,
+                id = id, grade = req.grade, gradeBand = req.gradeBand, gradeScore = req.gradeScore,
+                suggestedGrade = req.proposedGrade?.trim()?.ifBlank { null }, proposedGrade = null, pitches = it.pitches.ifEmpty { pitchTicks(req, null) }, routePitches = req.routePitches ?: it.routePitches,
                 quality = it.quality ?: req.quality,
             )
         } ?: Ascent(
@@ -169,7 +171,7 @@ class LogbookRepository(
             tick = req.tick, tickName = TickTypes.name(req.tick), gearStyle = req.gearStyle, date = req.date,
             comment = req.comment.ifBlank { null }, cragName = req.cragName, attempts = req.attempts, partners = req.partners.ifBlank { null },
             pitches = pitchTicks(req, null), routePitches = req.routePitches, quality = req.quality,
-            proposedGrade = req.proposedGrade?.trim()?.ifBlank { null }, gradeScore = req.gradeScore,
+            suggestedGrade = req.proposedGrade?.trim()?.ifBlank { null }, gradeScore = req.gradeScore,
         )
         _ascents.value = listOf(ascent) + _ascents.value.filterNot { it.id == ascent.id }
         save(logbookFile, Ascent.serializer(), _ascents.value)
@@ -178,7 +180,7 @@ class LogbookRepository(
 
     private suspend fun body(req: TickRequest): JsonObject {
         val account = auth.account ?: throw IllegalStateException("Not logged in")
-        val grade = resolvedGrade(req)
+        val feedback = feedback(req, null)
         return buildJsonObject {
             put("data", buildJsonObject {
                 put("account", account.id)
@@ -190,7 +192,7 @@ class LogbookRepository(
                 req.attempts?.let { put("numberAttempts", it) }
                 if (req.pitches.isNotEmpty()) putPitches(req, null)
                 req.quality?.let { put("quality", it) }
-                putGrade(grade, clear = false)
+                feedback?.let { put("difficultyFeedback", it) }
             })
         }
     }
@@ -222,7 +224,10 @@ class LogbookRepository(
     }
 
     private suspend fun updateBody(id: Long, req: TickRequest): JsonObject {
-        val grade = resolvedGrade(req)
+        val old = _ascents.value.firstOrNull { it.id == id }
+        // Only when the suggestion changed, so that feedback the app did not read (or read wrongly) is never overwritten.
+        val suggestion = req.proposedGrade?.trim()?.ifBlank { null }
+        val feedback = if (suggestion != old?.suggestedGrade) feedback(req, old?.difficulty) ?: clearedFeedback(old) else null
         return buildJsonObject {
             put("data", buildJsonObject {
                 put("ascent", id)
@@ -232,12 +237,14 @@ class LogbookRepository(
                 if (req.attempts != null) put("numberAttempts", req.attempts) else put("numberAttempts", "")
                 // Only when the choice of pitches changed: an untouched ascent keeps whatever pitch
                 // details (grades, leaders, comments) it has on theCrag, which the app does not hold.
-                val old = _ascents.value.firstOrNull { it.id == id }
                 if ((old?.pitchNumbers?.sorted() ?: emptyList()) != pitchNumbers(req)) putPitches(req, old)
                 // Likewise only when changed: how the listing spells the rating is unverified, so an ascent whose
                 // rating the app failed to read must not lose it to an edit of something else. `null` clears (inferred).
                 if (old?.quality != req.quality) put("quality", req.quality)
-                putGrade(grade, clear = true)
+                feedback?.let { put("difficultyFeedback", it) }
+                // An override on this ascent is a suggestion the app wrote to the wrong place before 2026-12 (the form showed
+                // it as the suggestion, and it goes out as one above): empty strings remove it, as the website's form sends them.
+                if (old?.proposedGrade != null) listOf("gradeSystem", "grade", "altGradeSystem", "altGrade").forEach { put(it, "") }
             })
         }
     }
@@ -272,18 +279,38 @@ class LogbookRepository(
         put("date", req.date)
     }
 
-    /** `gradeSystem`/`grade` for the first part of a parsed grade, `altGradeSystem`/`altGrade` for a second; nulls when [clear] and absent. */
-    private fun JsonObjectBuilder.putGrade(parts: List<Pair<String, String>>?, clear: Boolean) {
-        fun part(system: String, grade: String, value: Pair<String, String>?) {
-            if (value != null) { put(system, value.first); put(grade, value.second) }
-            else if (clear) { put(system, null as String?); put(grade, null as String?) }
+    /**
+     * `difficultyFeedback` for the grade [req] suggests, as the website's tick form sends it (seen 2026-12-09):
+     * one object per part of the grade, `{gradeSystem, grade, difficulty, suggestedGrade}`, where `grade` is the
+     * route's grade in that system and `suggestedGrade` the climber's. Both texts go through theCrag's parser to
+     * get their systems. [difficulty] is the ascent's stored `soft` … `sand`, sent back so it is not lost.
+     * Null when nothing is suggested. A suggestion in another system than the route's is refused: theCrag
+     * would have nothing to compare it with.
+     */
+    private suspend fun feedback(req: TickRequest, difficulty: String?): JsonArray? {
+        val text = req.proposedGrade?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val suggested = resolveGrade(text, req.gradeContext, req.gradeStyle)
+        val route = req.grade?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            try { resolveGrade(it, req.gradeContext, req.gradeStyle) } catch (e: GradeNotRecognised) { emptyList() }
+        }.orEmpty().toMap()
+        val parts = if (route.isEmpty()) suggested else suggested.filter { it.first in route }
+        if (parts.isEmpty()) throw GradeSystemMismatch(text, req.grade, route.keys)
+        return buildJsonArray {
+            parts.forEach { (system, grade) ->
+                add(buildJsonObject {
+                    put("gradeSystem", system)
+                    route[system]?.let { put("grade", it) }
+                    difficulty?.let { put("difficulty", it) }
+                    put("suggestedGrade", grade)
+                })
+            }
         }
-        part("gradeSystem", "grade", parts?.getOrNull(0))
-        part("altGradeSystem", "altGrade", parts?.getOrNull(1))
     }
 
-    private suspend fun resolvedGrade(req: TickRequest): List<Pair<String, String>>? =
-        req.proposedGrade?.trim()?.takeIf { it.isNotEmpty() }?.let { resolveGrade(it, req.gradeContext, req.gradeStyle) }
+    /** What an edit sends to take a suggestion back: the feedback without it, keeping a stored difficulty (inferred; the website was not seen doing this). */
+    private fun clearedFeedback(old: Ascent?): JsonArray = buildJsonArray {
+        old?.difficulty?.let { d -> add(buildJsonObject { put("difficulty", d); put("suggestedGrade", "") }) }
+    }
 
     /**
      * Asks theCrag's grade parser what [text] means in the route's grade [context]
@@ -312,6 +339,11 @@ class LogbookRepository(
     /** The proposed grade meant nothing to theCrag's parser; a rejection, not a network failure, so the tick is not parked. */
     class GradeNotRecognised(text: String, context: String?) : IllegalArgumentException(
         "theCrag does not recognise \"$text\" as a grade" + (context?.let { " in the $it grading context" } ?: "") + ".",
+    )
+
+    /** The suggested grade is in a grade system the route is not graded in. */
+    class GradeSystemMismatch(text: String, routeGrade: String?, systems: Set<String>) : IllegalArgumentException(
+        "\"$text\" is not in the grade system of this route (${routeGrade ?: "?"}, ${systems.joinToString("/")}). Suggest a grade in that system.",
     )
 
     /**

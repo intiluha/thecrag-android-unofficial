@@ -45,7 +45,7 @@
     <string name="climbed_with">Climbed with</string>
     <string name="with_partners">with %1$s</string>
     <string name="climbed_with_hint">Names, comma separated; pick members from the list</string>
-    <string name="proposed_grade">Your grade</string>
+    <string name="proposed_grade">Suggested grade</string>
     <string name="proposed_grade_hint">Route grade %1$s</string>
     <plurals name="attempt_count">
         <item quantity="one">%d attempt</item>

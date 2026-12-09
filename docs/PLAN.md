@@ -97,10 +97,10 @@ OkHttp 4, kotlinx.serialization, Room 2.7, Coil 3, MapLibre Native Android
   when opened and offers the login form again. Every `/api/` call carries `cookieAuth=1`
   (2026-11-12): without it the guide endpoints accept the cookie only for a short while
   after a page view, which a browser renews on every page and the app never does.
-- A tick may carry `numberAttempts` and a proposed grade. The grade is typed as on the
-  website; theCrag's own parser (`POST /api/grade`) reads it in the route's grade context
-  and style and the create call sends the resulting `gradeSystem`/`grade` pair, so the app
-  never needs a grade-system table. An ascent can be edited (long press in the Logbook or on the
+- A tick may carry `numberAttempts` and a suggested grade. The grade is typed as on the
+  website; theCrag's own parser (`POST /api/grade`) reads it, and the route's grade, in the route's
+  grade context and style, and the call sends them as `difficultyFeedback` (the climber's opinion of
+  the grade, not the ascent's `gradeSystem`/`grade` override), so the app never needs a grade-system table. An ascent can be edited (long press in the Logbook or on the
   route page): the same sheet opens filled in and `POST /api/ascent/update` with `{"ascent":id}`
   changes the fields sent; empty fields clear the stored ones. A tick still in the outbox is edited
   in place (nothing sent); an edit made offline is parked in the outbox as well, tagged with the

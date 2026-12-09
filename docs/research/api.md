@@ -238,6 +238,18 @@ Not available anonymously: `/api/index/summary|detail` (bulk sync), `/api/facet/
   326 to 338), which is what the logbook's "this grade and harder" filter compares. The app shows the
   route's grade and band, reads the score from `gradeAtom.internal`, and keeps the climber's grade
   apart (`my grade 7a` in the row).
+- **Grade suggestion against grade override (2026-12-09; from one update the website's tick form sent,
+  pasted by the owner; nothing was posted from here).** The ascent's `gradeSystem` + `grade` are an
+  *override*: they say the ascent was of something graded differently from the route (a variant), and
+  the website's form sends them as empty strings when unused. A climber's opinion of the route's
+  grade goes in `difficultyFeedback`, an array of `{gradeSystem, grade, difficulty, suggestedGrade}`:
+  `grade` is the route's grade in that system (`FR`/`7b+`), `suggestedGrade` the climber's (`7b`),
+  `difficulty` how it felt for the grade (`soft`; presumably the `soft | easy | average | hard | sand`
+  the documentation lists for `relativeDifficulty`). The API article only says `difficultyFeedback :
+  optional`. The app wrote suggestions as overrides until this was seen. *Inferred:* that create takes
+  the same array; one entry per grade system for a compound grade; that entries may leave out
+  `difficulty`, or `grade` on an ungraded route; that the listing returns the array as written; that
+  an entry with an empty `suggestedGrade`, or an empty array, takes a suggestion back.
 - **Edit rights (checked live 2026-11-29 from a logged-in browser session).** They are per crag
   (karma against a threshold that rises with the crag's level, or a granted Editor role; help
   article "User permissions"), and no read states them: `show=karma` on a node adds nothing,
