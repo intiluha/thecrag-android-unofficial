@@ -92,7 +92,8 @@ import xyz.intiluha.thecrag.ui.common.GradeRangeSaver
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.LocalContentColor
 import xyz.intiluha.thecrag.ui.common.GradeChip
-import xyz.intiluha.thecrag.ui.common.OverflowMenu
+import xyz.intiluha.thecrag.ui.common.MainMenu
+import xyz.intiluha.thecrag.ui.common.MainPage
 import xyz.intiluha.thecrag.ui.common.SectionHeader
 import xyz.intiluha.thecrag.ui.common.Stars
 import xyz.intiluha.thecrag.ui.common.StateBox
@@ -109,9 +110,7 @@ fun AreaScreen(
     onOpenRoute: (Long) -> Unit,
     onSearch: (ancestorId: Long, ancestorName: String) -> Unit,
     onOpenMap: (LatLon?, Int) -> Unit,
-    onAbout: () -> Unit,
     onFavourites: () -> Unit,
-    onLogbook: () -> Unit,
     onAccount: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -172,13 +171,7 @@ fun AreaScreen(
                         IconButton(onClick = { onOpenMap(area.location, mapZoomFor(area.subType)) }) { Icon(Icons.Default.Map, "Map") }
                     }
                     IconButton(onClick = { onSearch(areaId, title) }) { Icon(Icons.Default.Search, stringResource(R.string.search)) }
-                    OverflowMenu(
-                        stringResource(R.string.refresh) to vm::reload,
-                        stringResource(R.string.offline) to onFavourites,
-                        stringResource(R.string.logbook) to onLogbook,
-                        stringResource(R.string.account) to onAccount,
-                        stringResource(R.string.about) to onAbout,
-                    )
+                    MainMenu(if (areaId == WORLD_ID) MainPage.WORLD else null, stringResource(R.string.refresh) to vm::reload)
                 },
             )
         },

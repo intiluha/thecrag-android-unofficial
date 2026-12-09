@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,6 +29,8 @@ import xyz.intiluha.thecrag.ui.about.AboutScreen
 import xyz.intiluha.thecrag.ui.account.AccountScreen
 import xyz.intiluha.thecrag.ui.logbook.LogbookScreen
 import xyz.intiluha.thecrag.ui.browse.AreaScreen
+import xyz.intiluha.thecrag.ui.common.LocalMainNav
+import xyz.intiluha.thecrag.ui.common.MainPage
 import xyz.intiluha.thecrag.ui.common.OfflineBar
 import xyz.intiluha.thecrag.ui.favourites.FavouritesScreen
 import xyz.intiluha.thecrag.ui.map.MapScreen
@@ -59,6 +63,22 @@ fun AppNav() {
 @Composable
 private fun NavGraph() {
     val nav = rememberNavController()
+    // The "⋮" menu of every page. World goes back to the page the app started on; the others open on top
+    // (the menu greys out the page one is on, so none opens over itself).
+    val go: (MainPage) -> Unit = { page ->
+        when (page) {
+            MainPage.WORLD -> while (nav.previousBackStackEntry != null) nav.popBackStack()
+            MainPage.OFFLINE -> nav.navigate("favourites")
+            MainPage.LOGBOOK -> nav.navigate("logbook")
+            MainPage.ACCOUNT -> nav.navigate("account")
+            MainPage.ABOUT -> nav.navigate("about")
+        }
+    }
+    CompositionLocalProvider(LocalMainNav provides go) { NavGraph(nav) }
+}
+
+@Composable
+private fun NavGraph(nav: NavHostController) {
     NavHost(nav, startDestination = "area/$WORLD_ID") {
         composable("area/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
             val id = entry.arguments?.getLong("id") ?: WORLD_ID
@@ -70,9 +90,7 @@ private fun NavGraph() {
                 onOpenMap = { loc, zoom ->
                     nav.navigate("map/${loc?.lat ?: 20.0}/${loc?.lon ?: 0.0}/${if (loc == null) 1 else zoom}")
                 },
-                onAbout = { nav.navigate("about") },
                 onFavourites = { nav.navigate("favourites") },
-                onLogbook = { nav.navigate("logbook") },
                 onAccount = { nav.navigate("account") },
             )
         }
@@ -81,10 +99,7 @@ private fun NavGraph() {
             RouteScreen(
                 routeId = id,
                 onOpenArea = { nav.navigate("area/$it") },
-                onFavourites = { nav.navigate("favourites") },
-                onLogbook = { nav.navigate("logbook") },
                 onAccount = { nav.navigate("account") },
-                onAbout = { nav.navigate("about") },
             )
         }
         composable(

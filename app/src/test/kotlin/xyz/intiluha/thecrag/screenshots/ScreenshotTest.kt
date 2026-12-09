@@ -85,7 +85,7 @@ class ScreenshotTest {
 
     @Test
     fun world() {
-        show { AreaScreen(WORLD_ID, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}, {}, {}) }
+        show { AreaScreen(WORLD_ID, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}) }
         settle("Europe")
         save("world")
     }
@@ -104,7 +104,7 @@ class ScreenshotTest {
         compose.activityRule.scenario.onActivity { a ->
             a.setContent {
                 TheCragTheme {
-                    RouteScreen(ScreenshotApp.DIRECT, {}, {}, {}, {}, {})
+                    RouteScreen(ScreenshotApp.DIRECT, {}, {})
                     RouteFactsDialog(route, graph.routeFacts.missing(route), graph.routeFacts, {}, {})
                 }
             }
@@ -129,7 +129,7 @@ class ScreenshotTest {
 
     @Test
     fun crag() {
-        show { AreaScreen(ScreenshotApp.AREA, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}, {}, {}) }
+        show { AreaScreen(ScreenshotApp.AREA, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}) }
         settle("Topos")
         save("topo")
         // The page itself is the first scrolling thing; the breadcrumb row is another.
@@ -152,7 +152,7 @@ class ScreenshotTest {
 
     @Test
     fun route() {
-        show { RouteScreen(ScreenshotApp.ROUTE, {}, {}, {}, {}, {}) }
+        show { RouteScreen(ScreenshotApp.ROUTE, {}, {}) }
         settle("Have A Good Flight")
         save("route")
     }

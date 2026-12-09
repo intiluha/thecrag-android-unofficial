@@ -26,6 +26,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import xyz.intiluha.thecrag.ui.common.MainMenu
+import xyz.intiluha.thecrag.ui.common.MainPage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -126,6 +128,7 @@ fun AccountScreen(onLogbook: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.account)) },
+                actions = { MainMenu(MainPage.ACCOUNT) },
             )
         },
     ) { padding ->

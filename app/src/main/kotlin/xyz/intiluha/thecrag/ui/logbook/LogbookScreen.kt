@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Refresh
@@ -56,6 +55,8 @@ import xyz.intiluha.thecrag.data.logbook.TickRequest
 import xyz.intiluha.thecrag.data.logbook.TickTypes
 import xyz.intiluha.thecrag.ui.account.AccountViewModel
 import xyz.intiluha.thecrag.ui.common.GradeChip
+import xyz.intiluha.thecrag.ui.common.MainMenu
+import xyz.intiluha.thecrag.ui.common.MainPage
 import xyz.intiluha.thecrag.ui.common.SectionHeader
 import xyz.intiluha.thecrag.ui.route.TickSheet
 import xyz.intiluha.thecrag.ui.route.WithRoute
@@ -137,7 +138,7 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
                             Icon(Icons.Default.Download, stringResource(R.string.export_csv))
                         }
                     }
-                    IconButton(onClick = onAccount) { Icon(Icons.Default.AccountCircle, stringResource(R.string.account)) }
+                    MainMenu(MainPage.LOGBOOK)
                 },
             )
         },

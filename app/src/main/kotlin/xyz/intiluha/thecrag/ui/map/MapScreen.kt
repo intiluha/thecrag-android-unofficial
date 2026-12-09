@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import xyz.intiluha.thecrag.ui.common.MainMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -90,6 +91,7 @@ fun MapScreen(lat: Double, lon: Double, zoom: Double, onOpenArea: (Long) -> Unit
         topBar = {
             TopAppBar(
                 title = { Text("Map") },
+                actions = { MainMenu(null) },
             )
         },
     ) { padding ->

@@ -74,7 +74,7 @@ import xyz.intiluha.thecrag.data.logbook.TickTypes
 import xyz.intiluha.thecrag.ui.logbook.AscentActionsDialog
 import xyz.intiluha.thecrag.ui.logbook.RouteAscentRow
 import xyz.intiluha.thecrag.ui.logbook.RoutePendingRow
-import xyz.intiluha.thecrag.ui.common.OverflowMenu
+import xyz.intiluha.thecrag.ui.common.MainMenu
 import xyz.intiluha.thecrag.ui.common.Stars
 import xyz.intiluha.thecrag.ui.common.StateBox
 import xyz.intiluha.thecrag.ui.common.UiState
@@ -194,7 +194,7 @@ private const val WARM_LIMIT = 80
 @Composable
 fun RouteScreen(
     routeId: Long, onOpenArea: (Long) -> Unit,
-    onFavourites: () -> Unit, onLogbook: () -> Unit, onAccount: () -> Unit, onAbout: () -> Unit,
+    onAccount: () -> Unit,
 ) {
     val context = LocalContext.current
     val graph = TheCragApp.graph(context)
@@ -230,13 +230,7 @@ fun RouteScreen(
                     if (route != null) IconButton(onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(route.webUrl)))
                     }) { Icon(Icons.AutoMirrored.Filled.OpenInNew, stringResource(R.string.open_on_thecrag)) }
-                    OverflowMenu(
-                        stringResource(R.string.refresh) to vm::reload,
-                        stringResource(R.string.offline) to onFavourites,
-                        stringResource(R.string.logbook) to onLogbook,
-                        stringResource(R.string.account) to onAccount,
-                        stringResource(R.string.about) to onAbout,
-                    )
+                    MainMenu(null, stringResource(R.string.refresh) to vm::reload)
                 },
             )
         },

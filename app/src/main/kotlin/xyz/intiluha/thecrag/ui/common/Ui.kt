@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -116,15 +117,33 @@ fun Stars(stars: Int) {
     if (stars > 0) Text("★".repeat(stars), color = MaterialTheme.colorScheme.secondary)
 }
 
-/** Overflow ("⋮") menu for a top app bar; each item is a label and its action. */
+/** The places the "⋮" menu leads to from any page. */
+enum class MainPage { WORLD, OFFLINE, LOGBOOK, ACCOUNT, ABOUT }
+
+/** Opens a [MainPage]; the navigation graph provides it, and a screen shown on its own (a screenshot) goes nowhere. */
+val LocalMainNav = staticCompositionLocalOf<(MainPage) -> Unit> { {} }
+
+/**
+ * The "⋮" menu, the last thing in every page's top bar and the same on all of them: first what
+ * the page itself offers there ([actions], label and action; usually Refresh), then the app's main pages.
+ * The page one is on ([current]) stays in its place in the list, greyed out.
+ */
 @Composable
-fun OverflowMenu(vararg items: Pair<String, () -> Unit>) {
+fun MainMenu(current: MainPage?, vararg actions: Pair<String, () -> Unit>) {
+    val go = LocalMainNav.current
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            items.forEach { (label, action) ->
+            actions.forEach { (label, action) ->
                 DropdownMenuItem(text = { Text(label) }, onClick = { open = false; action() })
+            }
+            if (actions.isNotEmpty()) HorizontalDivider()
+            listOf(
+                MainPage.WORLD to R.string.world, MainPage.OFFLINE to R.string.offline, MainPage.LOGBOOK to R.string.logbook,
+                MainPage.ACCOUNT to R.string.account, MainPage.ABOUT to R.string.about,
+            ).forEach { (page, label) ->
+                DropdownMenuItem(text = { Text(stringResource(label)) }, enabled = page != current, onClick = { open = false; go(page) })
             }
         }
     }

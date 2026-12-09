@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import xyz.intiluha.thecrag.ui.common.MainMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -123,9 +124,10 @@ fun SearchScreen(scopeId: Long, scopeName: String?, onOpenArea: (Long) -> Unit, 
                         } else null,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                        modifier = Modifier.fillMaxWidth().padding(end = 8.dp).focusRequester(focus),
+                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
                     )
                 },
+                actions = { MainMenu(null) },
             )
         },
     ) { padding ->
