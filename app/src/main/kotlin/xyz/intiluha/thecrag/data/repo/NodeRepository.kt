@@ -1,9 +1,11 @@
 package xyz.intiluha.thecrag.data.repo
 
 import androidx.collection.LruCache
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import xyz.intiluha.thecrag.data.remote.NO_CACHE
+import xyz.intiluha.thecrag.data.remote.ONLY_IF_CACHED
 import xyz.intiluha.thecrag.data.remote.TheCragApi
 import xyz.intiluha.thecrag.data.remote.dto.NodeDto
 import xyz.intiluha.thecrag.domain.AreaDetail
@@ -19,7 +21,7 @@ import xyz.intiluha.thecrag.domain.WORLD_ID
  */
 class NodeRepository(private val api: TheCragApi) {
     private val areas = LruCache<Long, AreaDetail>(64)
-    private val routes = LruCache<Long, RouteDetail>(128)
+    private val routes = LruCache<Long, RouteDetail>(256)
 
     suspend fun area(id: Long, force: Boolean = false): AreaDetail {
         if (!force) areas.get(id)?.let { return it }
@@ -40,6 +42,24 @@ class NodeRepository(private val api: TheCragApi) {
         val detail = api.node(id, show = ROUTE_SHOW, cacheControl = if (force) NO_CACHE else null).data.toRouteDetail()
         routes.put(id, detail)
         return detail
+    }
+
+    /**
+     * Brings into memory those of the routes [ids] the device already holds (pinned by a starred area, or
+     * fresh in the disk cache), so that opening one of them next completes without a wait. Nothing is asked
+     * of the network: a route the device does not hold is skipped.
+     */
+    suspend fun warmRoutes(ids: Collection<Long>) {
+        for (id in ids) {
+            if (routes.get(id) != null) continue
+            try {
+                routes.put(id, api.node(id, show = ROUTE_SHOW, cacheControl = ONLY_IF_CACHED).data.toRouteDetail())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Not on the device (or unreadable): it will be fetched when it is opened.
+            }
+        }
     }
 
     suspend fun search(query: String, ancestor: Long = WORLD_ID): List<SearchHit> {

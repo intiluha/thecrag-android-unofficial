@@ -104,6 +104,7 @@ class RouteViewModel(
     val hasTrail = MutableStateFlow(false)
     private val trail = ArrayDeque<Long>()
     private var job: Job? = null
+    private var warming: Job? = null
 
     init { load(false) }
 
@@ -159,7 +160,9 @@ class RouteViewModel(
         val shown = (topos.value as? UiState.Ready)?.value.orEmpty()
         if (shown.isEmpty()) topos.value = UiState.Loading
         try {
-            topos.value = UiState.Ready(topoRepo.toposFor(id, force))
+            val loaded = topoRepo.toposFor(id, force)
+            topos.value = UiState.Ready(loaded)
+            warmNeighbours(id, loaded)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -167,7 +170,25 @@ class RouteViewModel(
             if (shown.isEmpty()) topos.value = UiState.Error(e.describe(), e.needsLogin())
         }
     }
+
+    /**
+     * Reads ahead the routes drawn on the topos now shown, the ones a tap on a line leads to, as far as the
+     * device holds them (a downloaded crag holds them all). The switch to one of them then finds its details
+     * and topos in memory and completes in the frame of the tap. Never touches the network.
+     */
+    private fun warmNeighbours(id: Long, shown: List<Topo>) {
+        val ids = shown.flatMap { t -> t.routes.map { it.id } }.distinct().filter { it != id }.take(WARM_LIMIT)
+        warming?.cancel()
+        if (ids.isEmpty()) return
+        warming = viewModelScope.launch {
+            repo.warmRoutes(ids)
+            topoRepo.warm(ids)
+        }
+    }
 }
+
+/** How many of the routes drawn beside the one on screen are read ahead. */
+private const val WARM_LIMIT = 80
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

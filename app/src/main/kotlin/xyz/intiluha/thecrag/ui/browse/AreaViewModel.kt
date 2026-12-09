@@ -15,6 +15,8 @@ import xyz.intiluha.thecrag.ui.common.UiState
 import xyz.intiluha.thecrag.ui.common.describe
 import xyz.intiluha.thecrag.ui.common.needsLogin
 
+private const val WARM_LIMIT = 80
+
 class AreaViewModel(
     private val repo: NodeRepository,
     private val topoRepo: TopoRepository,
@@ -50,6 +52,10 @@ class AreaViewModel(
             _state.value = UiState.Error(e.describe(), e.needsLogin()); return
         }
         _state.value = UiState.Ready(area)
+        // The routes listed are what gets opened next: read ahead those the device holds (all of them in a
+        // downloaded crag), without the network, so that a route page opens complete.
+        val listed = area.routes.take(WARM_LIMIT).map { it.id }
+        if (listed.isNotEmpty()) viewModelScope.launch { repo.warmRoutes(listed); topoRepo.warm(listed) }
         recents.record(area.id, area.name, NodeKind.AREA, listOfNotNull(area.subType, area.ancestors.lastOrNull()?.name).joinToString(" · "))
         if (area.numberTopos > 0) {
             _topos.value = UiState.Loading

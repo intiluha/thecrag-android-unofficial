@@ -9,6 +9,12 @@ import java.util.concurrent.TimeUnit
 /** Request header value that bypasses the cache (used by "Refresh"). */
 const val NO_CACHE = "no-cache"
 
+/**
+ * Request header value that forbids the network: the answer comes from a starred area's pinned copy
+ * or from a still fresh entry of the disk cache, else the call fails at once (HTTP 504 made up by OkHttp).
+ */
+const val ONLY_IF_CACHED = "only-if-cached"
+
 /** How long a thecrag response is reused without asking the server. */
 const val CACHE_MAX_AGE_SECONDS = 3600
 
