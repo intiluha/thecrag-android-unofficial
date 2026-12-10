@@ -98,6 +98,12 @@
     <string name="download">Download</string>
     <string name="update">Update</string>
     <string name="remove">Remove</string>
+    <string name="remove_all">Remove all</string>
+    <plurals name="remove_all_title">
+        <item quantity="one">Remove the offline copy of %1$d area?</item>
+        <item quantity="other">Remove the offline copies of all %1$d areas?</item>
+    </plurals>
+    <string name="remove_all_text">This frees %1$s and unstars the areas. They can be starred and downloaded again.</string>
     <string name="remove_favourite">Remove the offline copy of %1$s?</string>
     <string name="status_queued">Waiting to download</string>
     <string name="status_downloading">Downloading %1$d / %2$d</string>

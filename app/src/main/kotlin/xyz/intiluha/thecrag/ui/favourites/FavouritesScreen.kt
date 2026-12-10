@@ -24,10 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import xyz.intiluha.thecrag.R
@@ -36,10 +38,12 @@ import xyz.intiluha.thecrag.data.offline.Favourite
 import xyz.intiluha.thecrag.data.offline.FavouriteDownloadWorker
 import xyz.intiluha.thecrag.data.offline.FavouriteStatus
 import xyz.intiluha.thecrag.ui.common.formatBytes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
-/** Starred areas with their download state; Update re-downloads, Remove drops the copy. */
+/** Starred areas with their download state; Update re-downloads, Remove drops the copy, Remove all (in the "⋮" menu) drops every copy after a confirmation. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavouritesScreen(onOpenArea: (Long) -> Unit) {
@@ -47,12 +51,20 @@ fun FavouritesScreen(onOpenArea: (Long) -> Unit) {
     val graph = TheCragApp.graph(context)
     val favourites by graph.favourites.favourites.collectAsState()
     var removing by remember { mutableStateOf<Favourite?>(null) }
+    var removingAll by remember { mutableStateOf(false) }
+    val removeAll = stringResource(R.string.remove_all)
+    // Starred areas inside one another share their files, so the sizes of the rows add up to more than is stored.
+    val total by produceState(favourites.sumOf { it.bytes }, favourites.map { it.id to it.bytes }) {
+        value = withContext(Dispatchers.IO) { graph.favourites.totalBytes() }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.offline)) },
-                actions = { MainMenu(MainPage.OFFLINE) },
+                actions = {
+                    if (favourites.isEmpty()) MainMenu(MainPage.OFFLINE) else MainMenu(MainPage.OFFLINE, removeAll to { removingAll = true })
+                },
             )
         },
     ) { padding ->
@@ -73,7 +85,7 @@ fun FavouritesScreen(onOpenArea: (Long) -> Unit) {
             if (favourites.isNotEmpty()) {
                 item {
                     Text(
-                        stringResource(R.string.offline_total, formatBytes(favourites.sumOf { it.bytes })),
+                        stringResource(R.string.offline_total, formatBytes(total)),
                         Modifier.padding(16.dp),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.outline,
@@ -81,6 +93,22 @@ fun FavouritesScreen(onOpenArea: (Long) -> Unit) {
                 }
             }
         }
+    }
+
+    if (removingAll) {
+        RemoveAllDialog(
+            count = favourites.size,
+            bytes = total,
+            onConfirm = {
+                removingAll = false
+                // Each one as the single Remove does it: stop its download, then drop its copy.
+                favourites.forEach { f ->
+                    FavouriteDownloadWorker.cancel(context, f.id)
+                    graph.favourites.remove(f.id)
+                }
+            },
+            onDismiss = { removingAll = false },
+        )
     }
 
     removing?.let { f ->
@@ -97,6 +125,18 @@ fun FavouritesScreen(onOpenArea: (Long) -> Unit) {
             dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** Asks before Remove all: how many areas go and how much storage that frees. */
+@Composable
+fun RemoveAllDialog(count: Int, bytes: Long, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(pluralStringResource(R.plurals.remove_all_title, count, count)) },
+        text = { Text(stringResource(R.string.remove_all_text, formatBytes(bytes))) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.remove_all)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

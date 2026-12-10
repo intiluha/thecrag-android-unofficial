@@ -37,6 +37,7 @@ import xyz.intiluha.thecrag.domain.WORLD_ID
 import xyz.intiluha.thecrag.ui.account.AccountScreen
 import xyz.intiluha.thecrag.ui.browse.AreaScreen
 import xyz.intiluha.thecrag.ui.favourites.FavouritesScreen
+import xyz.intiluha.thecrag.ui.favourites.RemoveAllDialog
 import xyz.intiluha.thecrag.ui.logbook.LogbookScreen
 import xyz.intiluha.thecrag.ui.route.RouteFactsDialog
 import xyz.intiluha.thecrag.ui.route.RouteScreen
@@ -109,6 +110,26 @@ class ScreenshotTest {
                 }
             }
         }
+        saveWithDialog("route-facts")
+    }
+
+    /** The confirmation behind "Remove all" in the Offline page's "⋮" menu; captured like [routeFacts]. */
+    @Test
+    fun offlineRemoveAll() {
+        val favourites = TheCragApp.graph(RuntimeEnvironment.getApplication()).favourites
+        compose.activityRule.scenario.onActivity { a ->
+            a.setContent {
+                TheCragTheme {
+                    FavouritesScreen {}
+                    RemoveAllDialog(favourites.favourites.value.size, favourites.totalBytes(), {}, {})
+                }
+            }
+        }
+        saveWithDialog("offline-remove-all")
+    }
+
+    /** The screen with the open dialog layered over it as the phone would, see [routeFacts]. */
+    private fun saveWithDialog(name: String) {
         repeat(30) { Thread.sleep(100); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }
         compose.activityRule.scenario.onActivity { a ->
             val screen = a.window.decorView
@@ -121,7 +142,7 @@ class ScreenshotTest {
                 translate((screen.width - box.width) / 2f, (screen.height - box.height) / 2f)
                 box.draw(this)
             }
-            File("../docs/screenshots/route-facts.png").outputStream().use {
+            File("../docs/screenshots/$name.png").outputStream().use {
                 Bitmap.createScaledBitmap(shot, shot.width / 2, shot.height / 2, true).compress(Bitmap.CompressFormat.PNG, 100, it)
             }
         }
