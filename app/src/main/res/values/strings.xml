@@ -76,7 +76,8 @@
     <string name="filter_no_match">No ascent matches the filters.</string>
     <string name="my_grade">my grade %1$s</string>
     <string name="refresh_logbook">Refresh logbook</string>
-    <string name="retry_outbox">Retry pending</string>
+    <string name="logbook_status">%1$d ascents, refreshed %2$s</string>
+    <string name="logbook_status_never">%1$d ascents, not refreshed yet</string>
     <string name="account_blurb">Since November 2026 theCrag answers its guide only to logged-in accounts, so the app browses with your session as well as reading your logbook and sending ticks. Only the login cookie is kept on this device; the password is not stored.</string>
     <string name="not_logged_in">Not logged in.</string>
     <string name="edit">Edit</string>

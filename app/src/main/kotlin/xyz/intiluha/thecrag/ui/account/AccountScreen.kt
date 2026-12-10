@@ -2,12 +2,9 @@ package xyz.intiluha.thecrag.ui.account
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -81,8 +78,6 @@ class AccountViewModel(private val auth: AuthRepository, private val logbook: Lo
         "Logged in as ${a.name}."
     }
 
-    fun refresh() = run { "Logbook refreshed: ${logbook.refresh()} ascents." }
-
     /**
      * What a pull on the Logbook does: sends the ticks waiting in the outbox, then downloads the logbook.
      * In that order, so the fresh copy already holds what was just sent.
@@ -93,8 +88,6 @@ class AccountViewModel(private val auth: AuthRepository, private val logbook: Lo
         val refreshed = "Logbook refreshed: ${logbook.refresh()} ascents."
         if (pending > 0) "Sent $sent of $pending pending tick(s). $refreshed" else refreshed
     }
-
-    fun retry() = run { "Sent ${logbook.retryOutbox()} pending tick(s)." }
 
     fun delete(id: Long) = run { logbook.delete(id); "Ascent deleted." }
 
@@ -107,15 +100,12 @@ class AccountViewModel(private val auth: AuthRepository, private val logbook: Lo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountScreen(onLogbook: () -> Unit) {
+fun AccountScreen() {
     val context = LocalContext.current
     val graph = TheCragApp.graph(context)
     val vm: AccountViewModel = viewModel { AccountViewModel(graph.auth, graph.logbook) }
     val account by graph.auth.state.collectAsState()
     val expired by graph.auth.sessionExpired.collectAsState()
-    val ascents by graph.logbook.ascents.collectAsState()
-    val outbox by graph.logbook.outbox.collectAsState()
-    val refreshedAt by graph.logbook.refreshedAt.collectAsState()
     val busy by vm.busy.collectAsState()
     val gradeSystem by graph.settings.gradeSystem.collectAsState()
     val message by vm.message.collectAsState()
@@ -174,19 +164,6 @@ fun AccountScreen(onLogbook: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
                 }
-                SectionHeader(stringResource(R.string.logbook))
-                Column(Modifier.padding(16.dp)) {
-                    val when_ = refreshedAt?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) }
-                    Text("${ascents.size} ascents on this device" + (when_?.let { ", refreshed $it" } ?: ", not refreshed yet"))
-                    if (outbox.isNotEmpty()) Text("${outbox.size} tick(s) waiting to be sent", color = MaterialTheme.colorScheme.error)
-                    Row(Modifier.padding(top = 8.dp)) {
-                        Button(onClick = vm::refresh, enabled = !busy) { Text(stringResource(R.string.refresh_logbook)) }
-                        Spacer(Modifier.width(8.dp))
-                        OutlinedButton(onClick = onLogbook) { Text(stringResource(R.string.logbook)) }
-                    }
-                    if (outbox.isNotEmpty()) TextButton(onClick = vm::retry, enabled = !busy) { Text(stringResource(R.string.retry_outbox)) }
-                }
-                SectionHeader(stringResource(R.string.account))
                 TextButton(onClick = vm::logout, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.logout)) }
             }
             SectionHeader(stringResource(R.string.grade_system))

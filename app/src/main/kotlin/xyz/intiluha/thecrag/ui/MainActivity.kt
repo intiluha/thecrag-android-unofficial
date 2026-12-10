@@ -134,7 +134,7 @@ private fun NavGraph(nav: NavHostController) {
         }
         composable("about") { AboutScreen() }
         composable("favourites") { FavouritesScreen(onOpenArea = { nav.navigate("area/$it") }) }
-        composable("account") { AccountScreen(onLogbook = { nav.navigate("logbook") }) }
+        composable("account") { AccountScreen() }
         composable("logbook") {
             LogbookScreen(onOpenRoute = { nav.navigate("route/$it") }, onAccount = { nav.navigate("account") })
         }

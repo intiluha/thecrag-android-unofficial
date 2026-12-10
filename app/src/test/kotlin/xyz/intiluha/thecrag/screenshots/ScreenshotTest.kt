@@ -180,7 +180,7 @@ class ScreenshotTest {
     /** The Account page, for the preferred grading scheme at its end. */
     @Test
     fun account() {
-        show { AccountScreen({}) }
+        show { AccountScreen() }
         settle("Preferred grading scheme")
         compose.onNodeWithText("French").performScrollTo()
         save("account")

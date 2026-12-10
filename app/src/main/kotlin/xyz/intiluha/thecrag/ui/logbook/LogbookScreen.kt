@@ -60,7 +60,9 @@ import xyz.intiluha.thecrag.ui.common.MainPage
 import xyz.intiluha.thecrag.ui.common.SectionHeader
 import xyz.intiluha.thecrag.ui.route.TickSheet
 import xyz.intiluha.thecrag.ui.route.WithRoute
+import java.text.DateFormat
 import java.time.LocalDate
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,6 +73,7 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
     val account by graph.auth.state.collectAsState()
     val ascents by graph.logbook.ascents.collectAsState()
     val outbox by graph.logbook.outbox.collectAsState()
+    val refreshedAt by graph.logbook.refreshedAt.collectAsState()
     val busy by vm.busy.collectAsState()
     val message by vm.message.collectAsState()
     var selected by remember { mutableStateOf<Ascent?>(null) }
@@ -153,6 +156,13 @@ fun LogbookScreen(onOpenRoute: (Long) -> Unit, onAccount: () -> Unit) {
                 }
                 return@Column
             }
+            // How much of the logbook the phone holds and how old the copy is: it is refreshed only on request.
+            val refreshed = refreshedAt?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) }
+            Text(
+                if (refreshed != null) stringResource(R.string.logbook_status, ascents.size, refreshed) else stringResource(R.string.logbook_status_never, ascents.size),
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
             if (ascents.isNotEmpty()) {
                 if (showFilters) LogbookFilterBar(ascents, gradeSystem, filter, { filter = it })
                 // Shown with the chips folded too, so a narrowed list never passes for the whole logbook.
