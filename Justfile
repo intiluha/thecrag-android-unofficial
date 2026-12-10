@@ -9,6 +9,8 @@ debug_pkg := pkg + ".dev"
 activity := pkg + ".ui.MainActivity"
 debug_apk := "app/build/outputs/apk/debug/app-debug.apk"
 release_apk := "app/build/outputs/apk/release/app-release.apk"
+# Git remote of the forge, where tags are made; its push mirror feeds GitHub
+forge := "hades"
 
 # Show available recipes
 default:
@@ -74,9 +76,31 @@ release tag="": nix-check
 release-install: release
     adb install -r {{release_apk}}
 
-# Build the release APK and publish it as a GitHub Release (creates the tag at HEAD; needs `gh auth login`)
-publish tag: (release tag)
-    gh release create {{tag}} {{release_apk}} --title {{tag}} --generate-notes
+# A release tag may exist already (a publish that failed halfway), but only at HEAD
+[private]
+tag-free tag:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    at=$(git rev-parse -q --verify "refs/tags/{{tag}}^{commit}") || exit 0
+    test "$at" = "$(git rev-parse HEAD)" || { echo "Tag {{tag}} exists at $at, which is not HEAD" >&2; exit 1; }
+
+# Build the release APK, tag HEAD, and publish a GitHub Release at that tag (needs `gh auth login`).
+# The tag goes to the forge, whose mirror carries it to GitHub: a tag made on GitHub alone is
+# deleted by the mirror's next sync, and the release page hides a release without its tag.
+publish tag: (tag-free tag) (release tag)
+    #!/usr/bin/env bash
+    set -euo pipefail
+    head=$(git rev-parse HEAD)
+    git rev-parse -q --verify "refs/tags/{{tag}}" >/dev/null || git tag "{{tag}}"
+    git push {{forge}} "refs/tags/{{tag}}"
+    echo "Waiting for the mirror to bring {{tag}} to GitHub…"
+    for _ in $(seq 60); do
+        at=$(gh api "repos/{owner}/{repo}/git/ref/tags/{{tag}}" --jq .object.sha 2>/dev/null) && break
+        at=""; sleep 5
+    done
+    test -n "$at" || { echo "{{tag}} has not reached GitHub: sync the mirror on the forge, then run this again" >&2; exit 1; }
+    test "$at" = "$head" || { echo "GitHub has {{tag}} at $at, not at HEAD ($head)" >&2; exit 1; }
+    gh release create "{{tag}}" {{release_apk}} --title "{{tag}}" --generate-notes --verify-tag
 
 # Delete build outputs and Gradle/Kotlin caches (everything the build regenerates)
 clean:

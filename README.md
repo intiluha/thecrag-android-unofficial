@@ -96,7 +96,7 @@ How the app talks to theCrag is written up in `docs/research/api.md`; the design
 ```sh
 just release            # signed app/build/outputs/apk/release/app-release.apk
 just release-install    # …and adb install it
-just publish v0.2.0     # build as version 0.2.0 and attach it to a new GitHub Release tagged v0.2.0
+just publish v0.2.0     # build as version 0.2.0, tag HEAD v0.2.0 and attach the APK to a new GitHub Release at that tag
 ```
 
 Releases are signed with the committed PKCS12 keystore `release.p12` (key alias `thecrag`). Only its
@@ -107,6 +107,11 @@ is what lets Obtainium update the app in place from this repository's GitHub Rel
 version comes from the tag given to `just publish` (`v0.2.0` → `versionName` 0.2.0, `versionCode` 20000),
 so each release is an upgrade; a bare `just release` or debug build is named after `git describe`. There is no CI:
 releases are built locally.
+
+`just publish` makes the tag locally and pushes it to the forge (the `hades` remote; `forge` in the
+Justfile), then waits for the forge's push mirror to bring it to GitHub before it creates the release
+there. The tag has to come that way: the mirror deletes a tag that exists on GitHub alone, and GitHub's
+release page hides a release whose tag is gone.
 
 The debug build (`xyz.intiluha.thecrag.dev`, installs beside the release) is signed with the committed
 `debug.p12` (alias `androiddebugkey`, password `android`, nothing secret), so every checkout on every
