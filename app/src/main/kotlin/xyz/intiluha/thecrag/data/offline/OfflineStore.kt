@@ -26,6 +26,8 @@ data class Favourite(
     val bytes: Long = 0,
     val updatedAt: Long? = null,
     val error: String? = null,
+    /** Set while an Update is under way: only bodies written since then count as downloaded, so a retry continues it. */
+    val refreshSince: Long? = null,
 )
 
 /** One pinned response: the exact request URL the app will ask for, and the content type to answer with. */
@@ -43,7 +45,8 @@ private data class Index(val favourites: List<Favourite> = emptyList())
  * Unlike the OkHttp disk cache nothing here is ever evicted: a blob lives until
  * no favourite's manifest lists its URL. Layout under [dir]:
  * `index.json` (the favourites), `fav_{id}.json` (that favourite's URLs),
- * `blobs/{sha1(url)}` (the bodies). Safe to call from any thread.
+ * `blobs/{sha1(url)}` (the bodies), `blobs/{sha1(url)}.part` (the received start of
+ * a body whose download was interrupted). Safe to call from any thread.
  */
 class OfflineStore(private val dir: File, private val json: Json) {
     private val blobs = File(dir, "blobs")
@@ -77,6 +80,24 @@ class OfflineStore(private val dir: File, private val json: Json) {
         synchronized(lock) {
             if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
         }
+        return Entry(url, contentType)
+    }
+
+    /**
+     * Where the downloader keeps the part of [url]'s body it has received so far, so an interrupted
+     * transfer continues instead of starting over. It outlives failed runs: [PART_MAX_AGE_MS], or the last favourite going.
+     */
+    fun partFile(url: String): File = File(blobs, sha1(url) + PART)
+
+    /** Makes the completed [partFile] the body for [url]; like [put], served once a manifest lists it. */
+    fun promote(url: String, contentType: String): Entry {
+        val part = partFile(url)
+        val target = file(url)
+        synchronized(lock) {
+            if (!part.renameTo(target)) { target.delete(); if (!part.renameTo(target)) throw java.io.IOException("Cannot store $url") }
+        }
+        // A rename keeps the time of the first byte; the body counts as written now (see Favourite.refreshSince).
+        target.setLastModified(System.currentTimeMillis())
         return Entry(url, contentType)
     }
 
@@ -142,11 +163,23 @@ class OfflineStore(private val dir: File, private val json: Json) {
 
     private fun sweep() {
         val keep = pinned.keys.mapTo(HashSet()) { sha1(it) }
-        blobs.listFiles()?.forEach { if (it.name !in keep && !it.name.endsWith(".tmp")) it.delete() }
+        val partsFrom = if (_favourites.value.isEmpty()) Long.MAX_VALUE else System.currentTimeMillis() - PART_MAX_AGE_MS
+        blobs.listFiles()?.forEach {
+            when {
+                it.name.endsWith(".tmp") -> Unit
+                it.name.endsWith(PART) -> if (it.lastModified() < partsFrom) it.delete()
+                it.name !in keep -> it.delete()
+            }
+        }
     }
 
-    private companion object {
-        fun sha1(s: String): String =
+    companion object {
+        private const val PART = ".part"
+
+        /** An interrupted body nobody came back for within a week is dropped. */
+        const val PART_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
+
+        private fun sha1(s: String): String =
             MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 }

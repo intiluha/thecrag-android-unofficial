@@ -63,4 +63,27 @@ class OfflineStoreTest {
         store.put("https://x/a", "new".toByteArray(), "text/plain")
         assertEquals("new", store.read("https://x/a")!!.decodeToString())
     }
+
+    @Test
+    fun aPartialBodySurvivesSweepsUntilItIsStaleOrNothingIsStarred() {
+        val store = store()
+        store.upsert(Favourite(1, "A", "Crag", 10, 2, addedAt = 1))
+        val recent = store.partFile("https://x/recent").apply { writeText("half") }
+        val old = store.partFile("https://x/old").apply {
+            writeText("half")
+            setLastModified(System.currentTimeMillis() - OfflineStore.PART_MAX_AGE_MS - 60_000)
+        }
+        store.commit(1, emptyList())
+        assertTrue(recent.exists())
+        assertFalse(old.exists())
+
+        val done = store.promote("https://x/recent", "image/jpeg")
+        assertFalse(recent.exists())
+        store.commit(1, listOf(done))
+        assertEquals("half", store.read("https://x/recent")!!.decodeToString())
+
+        val left = store.partFile("https://x/left").apply { writeText("half") }
+        store.remove(1)
+        assertFalse(left.exists())
+    }
 }

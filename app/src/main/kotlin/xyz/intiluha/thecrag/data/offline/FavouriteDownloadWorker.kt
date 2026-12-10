@@ -23,8 +23,10 @@ import java.util.concurrent.TimeUnit
 /**
  * Runs one favourite's download as a foreground WorkManager job with a progress
  * notification, so it survives the app being backgrounded. Plain network
- * failures are retried with backoff; anything else fails the job and the
- * favourite shows the error with a Retry button.
+ * failures (those the downloader's own retries did not get past) are retried
+ * with backoff, each run continuing the last: without limit while the runs
+ * still receive something, [MAX_RETRIES] times otherwise. Anything else fails
+ * the job and the favourite shows the error with a Retry button.
  */
 class FavouriteDownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
@@ -41,16 +43,23 @@ class FavouriteDownloadWorker(ctx: Context, params: WorkerParameters) : Coroutin
             }
         }
         show(0, 0)
+        var received = 0L
         return try {
-            favourites.download(id, refresh) { done, total ->
+            favourites.download(id, refresh) { p ->
+                received = p.received
                 val now = System.currentTimeMillis()
-                if (now - lastShown > 1000) { lastShown = now; setProgressAsync(workDataOf(KEY_DONE to done, KEY_TOTAL to total)) }
+                if (now - lastShown > 1000) { lastShown = now; setProgressAsync(workDataOf(KEY_DONE to p.done, KEY_TOTAL to p.total)) }
             }
             Result.success()
         } catch (e: DownloadHttpException) {
             Result.failure()
         } catch (e: IOException) {
-            if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
+            if (received > 0 || runAttemptCount < MAX_RETRIES) {
+                favourites.awaitRetry(id)
+                Result.retry()
+            } else {
+                Result.failure()
+            }
         } catch (e: Exception) {
             Result.failure()
         }
@@ -89,7 +98,7 @@ class FavouriteDownloadWorker(ctx: Context, params: WorkerParameters) : Coroutin
             val request = OneTimeWorkRequestBuilder<FavouriteDownloadWorker>()
                 .setInputData(workDataOf(KEY_ID to id, KEY_REFRESH to refresh))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 20, TimeUnit.SECONDS)
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(workName(id), ExistingWorkPolicy.REPLACE, request)
         }
